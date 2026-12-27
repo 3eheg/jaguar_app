@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Controle Jaguar">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0e1319">
-<!-- App Controle Jaguar 2027 - index.html v6.3 (27/12/2026) - login Google, Dark Slate, abas HT's, Pau de Sebo individual, Alerta e Destinos -->
+<!-- App Controle Jaguar 2027 - index.html v6.4 (27/12/2026) - login Google, Dark Slate, abas HT's, Pau de Sebo individual, Alerta e Destinos -->
 <style>
   :root{
     --bg:#0e1319; --painel:#151d26; --painel2:#1c2733; --linha:#283646;
@@ -189,8 +189,7 @@
 
   <section id="secao-hts">
   <div class="segmentos" id="segmentos">
-    <button type="button" data-grupo="Todos" class="ativo">Todos</button>
-    <button type="button" data-grupo="Pilotos">Pilotos</button>
+    <button type="button" data-grupo="Pilotos" class="ativo">Pilotos</button>
     <button type="button" data-grupo="Mecânicos">Mecânicos</button>
   </div>
 
@@ -319,19 +318,19 @@ var dados = [];            // militares vindos da API
 var dadosAlerta = { pilotos: [], mecanicos: [], dias: [] };
 var categoriasDestino = ['FÉRIAS', 'DISPENSA', 'MISSÃO', 'ESTÁGIO',
   'TRÂNSITO', 'NÚPCIAS', 'INSTALAÇÃO', 'SIMULADOR', 'UTEPAS', 'OUTRO'];
-var grupoAtual = 'Todos';
+var grupoAtual = 'Pilotos';
 var filtroStatus = null;   // null = sem filtro de card
 var mostrarTodas = false;  // false = so HTs essenciais
 var ORDEM = { VENCIDA: 0, A_VENCER: 1, EM_CIMA: 2, NC: 3 };
 
 // HTs essenciais (regra da operacao, 23/12/2026):
-// todos: Cartao de Saude, Bas 1, Bas 2, OVN, ART.
+// todos: Bas 1, Bas 2, OVN, ART (Cartao de Saude fica
+// so na Minhas HV de cada um - regra 27/12/2026).
 // pilotos, alem dessas: Emg 1, Emg 2, Emg 3, IFR.
 // As demais so aparecem com "Exibir todas as HTs?" ativo.
 // Nomes normalizados (sem acento, maiusculas, so letras/numeros)
 // para casar com a grafia da planilha.
-var ESSENCIAIS_TODOS = ['CARTAODESAUDE', 'CARTAO', 'SAUDE',
-  'BAS1', 'BASICO1', 'BAS2', 'BASICO2', 'OVN', 'ART'];
+var ESSENCIAIS_TODOS = ['BAS1', 'BASICO1', 'BAS2', 'BASICO2', 'OVN', 'ART'];
 var ESSENCIAIS_PILOTOS = ['EMG1', 'EMERGENCIA1', 'EMG2', 'EMERGENCIA2',
   'EMG3', 'EMERGENCIA3', 'IFR'];
 
@@ -394,7 +393,7 @@ function carregar() {
 
 function militaresDoGrupo() {
   return dados.filter(function (m) {
-    return grupoAtual === 'Todos' || m.grupo === grupoAtual;
+    return m.grupo === grupoAtual;
   });
 }
 
@@ -402,14 +401,15 @@ function montarSeletor() {
   var seletor = document.getElementById('seletor-militar');
   var salvo = '';
   try { salvo = localStorage.getItem('jaguar_militar') || ''; } catch (e) {}
-  var html = '<option value="">Todos os militares</option>';
+  var html = '';
   militaresDoGrupo().forEach(function (m) {
     html += '<option value="' + escapar(m.trigrama) + '">' +
       escapar(m.nome) + ' (' + escapar(m.trigrama) + ')</option>';
   });
   seletor.innerHTML = html;
   var existe = militaresDoGrupo().some(function (m) { return m.trigrama === salvo; });
-  seletor.value = existe ? salvo : '';
+  var lista = militaresDoGrupo();
+  seletor.value = existe ? salvo : (lista.length ? lista[0].trigrama : '');
 }
 
 function textoPrazo(item) {
@@ -424,7 +424,7 @@ function renderizar() {
   var busca = semAcento(document.getElementById('busca').value.trim());
   var mostrarNc = document.getElementById('mostrar-nc').checked;
   var selecionados = militaresDoGrupo().filter(function (m) {
-    return !seletor.value || m.trigrama === seletor.value;
+    return m.trigrama === seletor.value;
   });
 
   // Contadores dos cards (grupo + militar + essenciais/todas)
@@ -1032,6 +1032,14 @@ function renderizarPau(r) {
     '<div class="v">' + escapar(r.periodoSemVoo || '-') + '</div></div>' +
     '<div class="pau-card"><div class="l">HV 2026 (REFERÊNCIA)</div>' +
     '<div class="v">' + fmtH(r.hdvAnterior) + ' h</div></div>' +
+    (r.cartaoSaude ?
+      '<div class="pau-card"><div class="l">CARTÃO DE SAÚDE</div>' +
+      '<div class="v">' + escapar(r.cartaoSaude.validade || 'N/C') + '</div>' +
+      '<div class="pau-legenda">' +
+      escapar(r.cartaoSaude.status === 'NC' ? 'sem data lançada'
+        : r.cartaoSaude.dias < 0 ? 'venceu há ' + Math.abs(r.cartaoSaude.dias) + 'd'
+        : r.cartaoSaude.dias === 0 ? 'vence hoje'
+        : 'faltam ' + r.cartaoSaude.dias + 'd') + '</div></div>' : '') +
     '</div></div>';
 }
 
