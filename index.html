@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Controle Jaguar">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0e1319">
-<!-- App Controle Jaguar 2027 - index.html v6.6 (27/12/2026) - login Google, Dark Slate, abas HT's, Pau de Sebo individual, Alerta e Destinos -->
+<!-- App Controle Jaguar 2027 - index.html v6.7 (27/12/2026) - login Google, Dark Slate, abas HT's, Pau de Sebo individual, Alerta e Destinos -->
 <style>
   :root{
     --bg:#0e1319; --painel:#151d26; --painel2:#1c2733; --linha:#283646;
@@ -1085,7 +1085,10 @@ function renderizarPau(r) {
         : r.cartaoSaude.dias < 0 ? 'venceu há ' + Math.abs(r.cartaoSaude.dias) + 'd'
         : r.cartaoSaude.dias === 0 ? 'vence hoje'
         : 'faltam ' + r.cartaoSaude.dias + 'd') + '</div></div>' : '') +
-    '</div></div>';
+    '</div>' +
+    '<p class="pau-legenda" style="margin-top:14px;text-align:center">' +
+    'Este extrato é um controle interno da 3ª EHEG. ' +
+    'Os dados oficiais de horas de voo constam no SISHV.</p></div>';
 }
 
 // ==========================================================
