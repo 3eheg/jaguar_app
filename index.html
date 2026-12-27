@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Controle Jaguar">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0e1319">
-<!-- App Controle Jaguar 2027 - index.html v6.4 (27/12/2026) - login Google, Dark Slate, abas HT's, Pau de Sebo individual, Alerta e Destinos -->
+<!-- App Controle Jaguar 2027 - index.html v6.5 (27/12/2026) - login Google, Dark Slate, abas HT's, Pau de Sebo individual, Alerta e Destinos -->
 <style>
   :root{
     --bg:#0e1319; --painel:#151d26; --painel2:#1c2733; --linha:#283646;
@@ -119,6 +119,16 @@
     display:flex;align-items:center;justify-content:center;padding:20px}
   .login-caixa{text-align:center;max-width:340px;width:100%}
   .login-logo{width:100%;max-width:320px;display:block;margin:0 auto 18px}
+  .ciente-fundo[hidden]{display:none}
+  .ciente-fundo{position:fixed;inset:0;background:var(--bg);z-index:30;
+    overflow-y:auto;padding:28px 20px}
+  .ciente-caixa{max-width:560px;margin:0 auto}
+  .ciente-caixa h1{font-size:24px;font-weight:300;margin:0 0 14px}
+  .ciente-caixa p{font-size:14px;line-height:1.65;color:var(--suave)}
+  .ciente-caixa b{color:var(--texto)}
+  #botao-ciente{width:100%;padding:15px;margin-top:18px;border:none;
+    border-radius:12px;background:var(--ouro);color:#141414;
+    font-size:16px;font-weight:600;cursor:pointer}
   .login-caixa h1{font-size:30px;font-weight:300;margin:0 0 4px}
   .login-caixa p{color:var(--suave);font-size:14px;margin:0 0 26px}
   #botao-google{display:flex;justify-content:center;min-height:44px}
@@ -169,6 +179,39 @@
     <p>3a EHEG · entre com a sua conta Google</p>
     <div id="botao-google"></div>
     <div class="login-erro" id="login-erro"></div>
+  </div>
+</div>
+<div class="ciente-fundo" id="ciente-fundo" hidden>
+  <div class="ciente-caixa">
+    <h1>Aviso de Privacidade</h1>
+    <p>Este aplicativo é um <b>controle interno da 3ª EHEG</b> (4º BAvEx)
+    para gestão de escala de alerta, destinos, habilitações técnicas e
+    horas de voo. Os dados oficiais de horas de voo constam no SISHV.</p>
+    <p><b>Dados tratados:</b> nome, posto/graduação e trigrama; validade
+    das habilitações e situação operacional; escala de alerta; destinos
+    e período; horas de voo, pernoites e período sem voo; nome e e-mail
+    da conta Google do acesso; e o registro de quem altera informações
+    (nome, e-mail, data e hora). Telefones da planilha de controle não
+    são exibidos pelo aplicativo.</p>
+    <p><b>Dado de saúde:</b> a validade do Cartão de Saúde pode revelar
+    dado referente à saúde (LGPD, art. 5º, II). Por isso ela não aparece
+    na consulta geral: cada militar vê somente a sua, na área
+    individual. A situação EM CIMA/BAIXADO refere-se às manobras, não à
+    saúde.</p>
+    <p><b>Base legal:</b> cumprimento de obrigação legal ou regulatória
+    e execução de atividades de gestão pública (LGPD, art. 7º, II e III;
+    para o dado de saúde, art. 11, II), observados os princípios do
+    art. 6º. Não é necessário consentimento para esse tratamento.</p>
+    <p><b>Acesso:</b> exige conta Google. Horas de voo individuais e
+    Cartão de Saúde só são exibidos ao próprio militar; destinos são
+    registrados sem lista aos demais. Os dados não são compartilhados
+    para fins comerciais; a infraestrutura usa serviços do Google e do
+    GitHub, o que pode implicar transferência internacional (art. 33).</p>
+    <p><b>Seus direitos</b> (art. 18): confirmação do tratamento, acesso,
+    correção de dados e informações sobre compartilhamento, pelo canal
+    do oficial de operações da 3ª EHEG. As correções são feitas na
+    planilha oficial de controle, fonte dos dados exibidos.</p>
+    <button type="button" id="botao-ciente">Li e estou ciente</button>
   </div>
 </div>
 <div class="app" id="app" hidden>
@@ -613,6 +656,9 @@ function aplicarDados(json) {
   if (json.usuario) {
     document.getElementById('usuario-nome').textContent =
       json.usuario.nome + ' · ' + json.usuario.email;
+    if (json.usuario.ciente === false) {
+      document.getElementById('ciente-fundo').hidden = false;
+    }
   }
   montarSeletor();
   renderizar();
@@ -1067,6 +1113,23 @@ function sair() {
   }
 }
 document.getElementById('botao-sair').addEventListener('click', sair);
+document.getElementById('botao-ciente').addEventListener('click', function (ev) {
+  ev.currentTarget.disabled = true;
+  ev.currentTarget.textContent = 'Registrando...';
+  fetch(API_URL, { method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({ acao: 'registrarCiente', token: tokenLogin }) })
+    .then(function (r) { return r.json(); })
+    .then(function (json) {
+      if (!json.ok) throw new Error(json.erro || 'Erro ao registrar.');
+      document.getElementById('ciente-fundo').hidden = true;
+    })
+    .catch(function (erro) {
+      ev.currentTarget.disabled = false;
+      ev.currentTarget.textContent = 'Li e estou ciente';
+      alert('Não consegui registrar o ciente: ' + erro.message);
+    });
+});
 function iniciarLogin() {
   if (!window.google || !google.accounts) {
     setTimeout(iniciarLogin, 300);
