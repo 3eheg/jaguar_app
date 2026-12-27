@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Controle Jaguar 2027</title>
-<!-- App Controle Jaguar 2027 - index.html v4.1 (26/12/2026) - visual Dark Slate (opcao 05) sobre a v4 otimizada: abas HT's, Alerta e Destinos (so entrada) -->
+<!-- App Controle Jaguar 2027 - index.html v5 (26/12/2026) - login Google, Dark Slate, abas HT's, Pau de Sebo individual, Alerta e Destinos -->
 <style>
   :root{
     --bg:#0e1319; --painel:#151d26; --painel2:#1c2733; --linha:#283646;
@@ -109,10 +109,63 @@
   .botao-confirmar{background:var(--ouro);border:none;color:#141003}
   .modal .acoes.pilha{grid-template-columns:1fr}
   .botao-secundario{background:var(--painel2);border:1px solid var(--ouro);color:var(--texto)}
+  .login-fundo{position:fixed;inset:0;background:var(--bg);z-index:20;
+    display:flex;align-items:center;justify-content:center;padding:20px}
+  .login-caixa{text-align:center;max-width:340px;width:100%}
+  .login-caixa h1{font-size:30px;font-weight:300;margin:0 0 4px}
+  .login-caixa p{color:var(--suave);font-size:14px;margin:0 0 26px}
+  #botao-google{display:flex;justify-content:center;min-height:44px}
+  .login-erro{color:var(--vermelho);font-size:13px;margin-top:14px}
+  .usuario-barra{display:flex;justify-content:space-between;align-items:center;
+    color:var(--suave);font-size:12px;margin-bottom:4px}
+  .usuario-barra button{background:none;border:none;color:var(--suave);
+    font-size:12px;cursor:pointer;text-decoration:underline;padding:6px}
+  .pau-topo{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .pau-nome{font-size:20px;font-weight:600}
+  .pau-sub{font-size:13px;color:var(--suave);margin-top:2px}
+  .pau-badge{background:#1f4d2e;color:#bfe3c8;font-size:11px;font-weight:700;
+    padding:4px 9px;border-radius:999px;white-space:nowrap}
+  .pau-badge.baixado{background:#4d2320;color:#f0c4bf}
+  .pau-total{text-align:center;padding:22px 0 6px}
+  .pau-total .v{font-size:52px;font-weight:200;line-height:1}
+  .pau-total .l{font-size:12px;color:var(--suave);letter-spacing:.14em;margin-top:6px}
+  .pau-stack{display:flex;height:5px;border-radius:3px;overflow:hidden;
+    margin:18px 0 10px;background:var(--painel2)}
+  .pau-stack div{height:100%}
+  .pau-leg{display:flex;justify-content:space-between;font-size:12px;color:var(--suave)}
+  .pau-leg b{display:block;font-size:15px;color:var(--texto);font-weight:600;margin-top:2px}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+  .pau-sec{margin-top:26px}
+  .pau-sec h4{margin:0 0 10px;font-size:11px;letter-spacing:.14em;
+    color:var(--suave);font-weight:700}
+  .pau-barra{display:grid;grid-template-columns:62px 1fr 56px;align-items:center;
+    gap:9px;margin:9px 0;font-size:13px}
+  .pau-trilho{position:relative;height:4px;border-radius:2px;background:var(--painel2)}
+  .pau-preench{height:100%;border-radius:2px}
+  .pau-traco{position:absolute;top:-4px;width:2px;height:12px;
+    background:var(--texto);opacity:.65}
+  .pau-val{text-align:right;font-weight:600}
+  .pau-legenda{font-size:11px;color:var(--suave);margin-top:8px}
+  .pau-cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .pau-card{background:var(--painel);border:1px solid var(--linha);
+    border-radius:12px;padding:12px}
+  .pau-card .l{font-size:10px;color:var(--suave);letter-spacing:.05em}
+  .pau-card .v{font-size:17px;font-weight:600;margin-top:4px}
 </style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
-<div class="app">
+<div class="login-fundo" id="login-fundo">
+  <div class="login-caixa">
+    <h1>Controle Jaguar 2027</h1>
+    <p>3a EHEG · entre com a sua conta Google</p>
+    <div id="botao-google"></div>
+    <div class="login-erro" id="login-erro"></div>
+  </div>
+</div>
+<div class="app" id="app" hidden>
+  <div class="usuario-barra"><span id="usuario-nome"></span>
+    <button type="button" id="botao-sair">sair</button></div>
   <header>
     <h1>Controle Jaguar 2027</h1>
     <p>3a EHEG</p>
@@ -120,6 +173,7 @@
 
   <nav class="abas" id="abas">
     <button type="button" data-aba="hts" class="ativa">HT's</button>
+    <button type="button" data-aba="pau">Pau de Sebo</button>
     <button type="button" data-aba="alerta">Alerta</button>
     <button type="button" data-aba="destinos">Destinos</button>
     <span class="breve">Pernoites (em breve)</span>
@@ -156,6 +210,14 @@
   </div>
 
   <main id="lista"></main>
+  </section>
+
+  <section id="secao-pau" hidden>
+    <div class="campo" id="pau-seletor-campo" hidden>
+      <label for="pau-seletor">Militar (administrador)</label>
+      <select id="pau-seletor"></select>
+    </div>
+    <div id="pau-conteudo"></div>
   </section>
 
   <section id="secao-alerta" hidden>
@@ -241,8 +303,9 @@
 // do Apps Script entre as aspas abaixo.
 // ==========================================================
 var API_URL = 'https://script.google.com/macros/s/AKfycbwwgNUIShDYA2QwG7Iqp_hOGEoM43l34gLK0e1F5Y7wwGhbHfxlyFmsGiKnFGfL3eC6/exec';
-// Se definiu PIN no Code.gs, repita o mesmo valor aqui.
-var PIN_ACESSO = '';
+var CLIENT_ID_GOOGLE = '140039652361-bjt7snug8mtem5qalec4ts20g2cerb7f.apps.googleusercontent.com';
+var tokenLogin = null;
+try { tokenLogin = sessionStorage.getItem('jaguar_token'); } catch (e) {}
 
 var dados = [];            // militares vindos da API
 var dadosAlerta = { pilotos: [], mecanicos: [], dias: [] };
@@ -292,20 +355,25 @@ function carregar() {
       ' na constante API_URL deste arquivo.</div>';
     return;
   }
-  // Abertura instantanea: mostra os ultimos dados guardados
-  // no aparelho enquanto a atualizacao vem em segundo plano.
   var guardado = null;
   try { guardado = JSON.parse(localStorage.getItem('jaguar_payload')); }
   catch (ignorar) { guardado = null; }
   if (guardado && guardado.ok) aplicarDados(guardado);
   else lista.innerHTML = '<div class="estado">Carregando dados da planilha...</div>';
-  var url = API_URL + (PIN_ACESSO ? '?pin=' + encodeURIComponent(PIN_ACESSO) : '');
+  var url = API_URL + '?token=' + encodeURIComponent(tokenLogin || '');
   fetch(url)
     .then(function (r) { return r.json(); })
     .then(function (json) {
-      if (!json.ok) throw new Error(json.erro || 'Erro desconhecido na API.');
-      try { localStorage.setItem('jaguar_payload', JSON.stringify(json)); }
-      catch (ignorar) {}
+      if (!json.ok) {
+        if (String(json.erro).indexOf('LOGIN_') !== -1) { sair(); }
+        throw new Error(json.erro || 'Erro desconhecido na API.');
+      }
+      // Cache local sem os dados individuais do Pau de Sebo.
+      try {
+        var copia = Object.assign({}, json);
+        delete copia.pauDeSebo; delete copia.usuario;
+        localStorage.setItem('jaguar_payload', JSON.stringify(copia));
+      } catch (ignorar) {}
       aplicarDados(json);
     })
     .catch(function (erro) {
@@ -452,6 +520,7 @@ document.getElementById('abas').addEventListener('click', function (ev) {
     b.classList.toggle('ativa', b === botao);
   });
   document.getElementById('secao-hts').hidden = aba !== 'hts';
+  document.getElementById('secao-pau').hidden = aba !== 'pau';
   document.getElementById('secao-alerta').hidden = aba !== 'alerta';
   document.getElementById('secao-destinos').hidden = aba !== 'destinos';
 });
@@ -479,8 +548,24 @@ function dataBrParaIso(br) {
 }
 function escalaDoDiaBr(br) {
   var p = br.split('/');
-  var dia = new Date(+p[2], +p[1] - 1, +p[0]).getDay();
-  return (dia === 0 || dia === 6) ? 'VERMELHA' : 'PRETA';
+  var diaSemana = new Date(+p[2], +p[1] - 1, +p[0]).getDay();
+  if (diaSemana === 0 || diaSemana === 6) return 'VERMELHA';
+  return ehFeriadoNacional(+p[0], +p[1], +p[2]) ? 'VERMELHA' : 'PRETA';
+}
+function ehFeriadoNacional(dia, mes, ano) {
+  var fixos = ['1/1','21/4','1/5','7/9','12/10','2/11','15/11','20/11','25/12'];
+  if (fixos.indexOf(dia + '/' + mes) !== -1) return true;
+  var a = ano % 19, b = Math.floor(ano / 100), c = ano % 100;
+  var d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  var g = Math.floor((b - f + 1) / 3);
+  var h = (19 * a + b - d - g + 15) % 30;
+  var i = Math.floor(c / 4), k = c % 4;
+  var l = (32 + 2 * e + 2 * i - h - k) % 7;
+  var m = Math.floor((a + 11 * h + 22 * l) / 451);
+  var mesPascoa = Math.floor((h + l - 7 * m + 114) / 31);
+  var diaPascoa = ((h + l - 7 * m + 114) % 31) + 1;
+  var sexta = new Date(ano, mesPascoa - 1, diaPascoa - 2);
+  return dia === sexta.getDate() && mes === sexta.getMonth() + 1;
 }
 function diaRegistrado(br) {
   return dadosAlerta.dias.filter(function (d) { return d.data === br; })[0] || null;
@@ -517,10 +602,15 @@ function aplicarDados(json) {
   document.getElementById('rodape').textContent =
     'Dados da planilha gerados em ' + (json.geradoEm || '-') +
     '. A planilha é a fonte da verdade.';
+  if (json.usuario) {
+    document.getElementById('usuario-nome').textContent =
+      json.usuario.nome + ' · ' + json.usuario.email;
+  }
   montarSeletor();
   renderizar();
   montarAlerta();
   montarDestinos();
+  if (json.pauDeSebo) montarPau(json.pauDeSebo);
 }
 
 function carregarDiaAlerta() {
@@ -661,14 +751,17 @@ document.getElementById('modal-fundo').addEventListener('click', function (ev) {
 });
 
 function postar(corpo) {
-  corpo.pin = PIN_ACESSO;
+  corpo.token = tokenLogin;
   return fetch(API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(corpo)
   }).then(function (r) { return r.json(); })
     .then(function (json) {
-      if (!json.ok) throw new Error(json.erro || 'Erro na API.');
+      if (!json.ok) {
+        if (String(json.erro).indexOf('LOGIN_') !== -1) { sair(); }
+        throw new Error(json.erro || 'Erro na API.');
+      }
       return json.salvo;
     });
 }
@@ -831,7 +924,153 @@ function salvarDestino(botao, linhaEdicao) {
     });
 }
 
-carregar();
+// ==========================================================
+// ABA PAU DE SEBO (v5): historico individual. Cada um ve so
+// o proprio (vinculo e-mail -> trigrama na aba ACESSOS);
+// administrador tem seletor com todos.
+// ==========================================================
+var dadosPau = null;
+function fmtH(n) { return Number(n || 0).toFixed(1).replace('.', ','); }
+function montarPau(pau) {
+  dadosPau = pau;
+  var campo = document.getElementById('pau-seletor-campo');
+  var conteudo = document.getElementById('pau-conteudo');
+  if (pau.admin && pau.todos && pau.todos.length) {
+    campo.hidden = false;
+    var seletor = document.getElementById('pau-seletor');
+    var atual = seletor.value;
+    seletor.innerHTML = pau.todos.map(function (r) {
+      return '<option value="' + escapar(r.trigrama) + '">' +
+        escapar(r.nome) + ' (' + escapar(r.trigrama) + ')</option>';
+    }).join('');
+    seletor.value = atual && pau.todos.some(function (r) {
+      return r.trigrama === atual;
+    }) ? atual : (pau.meu ? pau.meu.trigrama : pau.todos[0].trigrama);
+    renderizarPau(pau.todos.filter(function (r) {
+      return r.trigrama === seletor.value;
+    })[0]);
+    return;
+  }
+  campo.hidden = true;
+  if (!pau.vinculado || !pau.meu) {
+    conteudo.innerHTML = '<div class="estado">Seu e-mail ainda não está ' +
+      'vinculado a um militar na aba ACESSOS da planilha.<br>' +
+      'Procure o oficial de operações para liberar seu Pau de Sebo.</div>';
+    return;
+  }
+  renderizarPau(pau.meu);
+}
+document.getElementById('pau-seletor').addEventListener('change', function (ev) {
+  if (!dadosPau || !dadosPau.todos) return;
+  renderizarPau(dadosPau.todos.filter(function (r) {
+    return r.trigrama === ev.target.value;
+  })[0]);
+});
+function renderizarPau(r) {
+  if (!r) return;
+  var total = r.interna + r.giro + r.externa;
+  var pct = function (v) { return total ? (v / total * 100) : 0; };
+  var linhas = [
+    ['Interna', r.interna, '#7fb98a', r.media && r.media.interna],
+    ['Giro', r.giro, '#e0a44a', r.media && r.media.giro],
+    ['Externa', r.externa, '#6f9fd8', r.media && r.media.externa],
+    ['OVN', r.ovn, '#a58fd6', r.media && r.media.ovn]
+  ];
+  if (r.grupo === 'Pilotos') {
+    linhas.push(['IFR', r.ifr, '#5fb3b8', r.media && r.media.ifr]);
+  }
+  var max = 1;
+  linhas.forEach(function (l) {
+    max = Math.max(max, l[1], l[3] || 0);
+  });
+  var elevacao = r.elevacao || r.funcao || r.subgrupo || '';
+  var situacao = (r.situacao || '').toUpperCase();
+  document.getElementById('pau-conteudo').innerHTML =
+    '<div class="pau-topo"><div>' +
+    '<div class="pau-nome">' + escapar(r.nome) + ' · ' + escapar(r.trigrama) + '</div>' +
+    '<div class="pau-sub">' + escapar(r.grupo.replace(/s$/, '')) +
+    (elevacao ? ' · ' + escapar(elevacao) : '') + '</div></div>' +
+    (situacao ? '<div class="pau-badge' +
+      (situacao === 'BAIXADO' ? ' baixado' : '') + '">' +
+      escapar(situacao) + '</div>' : '') +
+    '</div>' +
+    '<div class="pau-total"><div class="v">' + fmtH(total) + ' h</div>' +
+    '<div class="l">HV 2027</div>' +
+    '<div class="pau-stack">' +
+    '<div style="width:' + pct(r.interna) + '%;background:#7fb98a"></div>' +
+    '<div style="width:' + pct(r.giro) + '%;background:#e0a44a"></div>' +
+    '<div style="width:' + pct(r.externa) + '%;background:#6f9fd8"></div></div>' +
+    '<div class="pau-leg">' +
+    '<span><span class="dot" style="background:#7fb98a"></span>Interna<b>' + fmtH(r.interna) + ' h</b></span>' +
+    '<span><span class="dot" style="background:#e0a44a"></span>Giro<b>' + fmtH(r.giro) + ' h</b></span>' +
+    '<span><span class="dot" style="background:#6f9fd8"></span>Externa<b>' + fmtH(r.externa) + ' h</b></span>' +
+    '</div></div>' +
+    '<div class="pau-sec"><h4>HORAS POR TIPO</h4>' +
+    linhas.map(function (l) {
+      return '<div class="pau-barra"><span>' + l[0] + '</span>' +
+        '<div class="pau-trilho"><div class="pau-preench" style="width:' +
+        (l[1] / max * 100) + '%;background:' + l[2] + '"></div>' +
+        (l[3] != null ? '<div class="pau-traco" style="left:' +
+          (l[3] / max * 100) + '%"></div>' : '') +
+        '</div><span class="pau-val">' + fmtH(l[1]) + ' h</span></div>';
+    }).join('') +
+    (r.media ? '<div class="pau-legenda">traço = média ' +
+      escapar(r.mediaGrupo) + '</div>' : '') +
+    '</div>' +
+    '<div class="pau-sec"><div class="pau-cards">' +
+    '<div class="pau-card"><div class="l">PERNOITES 2027</div>' +
+    '<div class="v">' + r.pernoites + '</div></div>' +
+    '<div class="pau-card"><div class="l">PERÍODO SEM VOO</div>' +
+    '<div class="v">' + escapar(r.periodoSemVoo || '-') + '</div></div>' +
+    '<div class="pau-card"><div class="l">HV 2026 (REFERÊNCIA)</div>' +
+    '<div class="v">' + fmtH(r.hdvAnterior) + ' h</div></div>' +
+    '</div></div>';
+}
+
+// ==========================================================
+// LOGIN GOOGLE: app inteiro atras do login. A credencial e
+// validada no servidor a cada requisicao.
+// ==========================================================
+function entrar(credencial) {
+  tokenLogin = credencial;
+  try { sessionStorage.setItem('jaguar_token', credencial); } catch (e) {}
+  document.getElementById('login-fundo').hidden = true;
+  document.getElementById('app').hidden = false;
+  carregar();
+}
+function sair() {
+  tokenLogin = null;
+  try {
+    sessionStorage.removeItem('jaguar_token');
+    localStorage.removeItem('jaguar_payload');
+  } catch (e) {}
+  document.getElementById('app').hidden = true;
+  document.getElementById('login-fundo').hidden = false;
+  if (window.google && google.accounts) {
+    google.accounts.id.disableAutoSelect();
+  }
+}
+document.getElementById('botao-sair').addEventListener('click', sair);
+function iniciarLogin() {
+  if (!window.google || !google.accounts) {
+    setTimeout(iniciarLogin, 300);
+    return;
+  }
+  google.accounts.id.initialize({
+    client_id: CLIENT_ID_GOOGLE,
+    callback: function (resposta) { entrar(resposta.credential); }
+  });
+  google.accounts.id.renderButton(
+    document.getElementById('botao-google'),
+    { theme: 'filled_black', size: 'large', text: 'signin_with',
+      locale: 'pt-BR' });
+  if (tokenLogin) {
+    document.getElementById('login-fundo').hidden = true;
+    document.getElementById('app').hidden = false;
+    carregar();
+  }
+}
+iniciarLogin();
 </script>
 </body>
 </html>
