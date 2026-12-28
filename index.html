@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Controle Jaguar">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0e1319">
-<!-- App Controle Jaguar 2027 - index.html v6.7 (27/12/2026) - login Google, Dark Slate, abas HT's, Pau de Sebo individual, Alerta e Destinos -->
+<!-- App Controle Jaguar 2027 - index.html v6.8 (28/12/2026) - login Google, Dark Slate, abas HT's, Pau de Sebo individual, Alerta e Destinos -->
 <style>
   :root{
     --bg:#0e1319; --painel:#151d26; --painel2:#1c2733; --linha:#283646;
@@ -119,6 +119,12 @@
     display:flex;align-items:center;justify-content:center;padding:20px}
   .login-caixa{text-align:center;max-width:340px;width:100%}
   .login-logo{width:100%;max-width:320px;display:block;margin:0 auto 18px}
+  .carregando{display:flex;flex-direction:column;align-items:center;
+    gap:14px;padding:48px 20px;color:var(--suave);font-size:14px}
+  .spinner{width:42px;height:42px;border-radius:50%;
+    border:4px solid var(--linha);border-top-color:var(--ouro);
+    animation:girar .8s linear infinite}
+  @keyframes girar{to{transform:rotate(360deg)}}
   .ciente-fundo[hidden]{display:none}
   .ciente-fundo{position:fixed;inset:0;background:var(--bg);z-index:30;
     overflow-y:auto;padding:28px 20px}
@@ -266,7 +272,7 @@
       <label for="pau-seletor">Militar (administrador)</label>
       <select id="pau-seletor"></select>
     </div>
-    <div id="pau-conteudo"></div>
+    <div id="pau-conteudo"><div class="carregando"><div class="spinner"></div>Carregando suas horas de voo...</div></div>
   </section>
 
   <section id="secao-alerta" hidden>
@@ -408,7 +414,7 @@ function carregar() {
   try { guardado = JSON.parse(localStorage.getItem('jaguar_payload')); }
   catch (ignorar) { guardado = null; }
   if (guardado && guardado.ok) aplicarDados(guardado);
-  else lista.innerHTML = '<div class="estado">Carregando dados da planilha...</div>';
+  else lista.innerHTML = '<div class="carregando"><div class="spinner"></div>Carregando dados da planilha...</div>';
   var url = API_URL + '?token=' + encodeURIComponent(tokenLogin || '');
   fetch(url)
     .then(function (r) { return r.json(); })
