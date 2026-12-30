@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Controle Jaguar">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0e1319">
-<!-- App Controle Jaguar - index.html v7.1 (30/12/2026) - login Google, Dark Slate, abas HT's, Pau de Sebo individual, Alerta e Destinos -->
+<!-- App Controle Jaguar - index.html v7.2 (30/12/2026) - login Google, Dark Slate, abas HT's, Pau de Sebo individual, Alerta e Destinos -->
 <style>
   :root{
     --bg:#0e1319; --painel:#151d26; --painel2:#1c2733; --linha:#283646;
@@ -368,9 +368,9 @@
     </div>
     <div class="dupla">
       <div class="campo"><label for="disp-inicio">Início (dd/mm/aaaa)</label>
-        <input type="text" id="disp-inicio" inputmode="numeric" placeholder="dd/mm/aaaa"></div>
+        <input type="date" id="disp-inicio"></div>
       <div class="campo" id="disp-termino-campo"><label for="disp-termino">Término (dd/mm/aaaa)</label>
-        <input type="text" id="disp-termino" inputmode="numeric" placeholder="dd/mm/aaaa"></div>
+        <input type="date" id="disp-termino"></div>
     </div>
     <button type="button" class="botao-salvar" id="disp-consultar">Consultar disponibilidade</button>
     <div class="mensagem" id="disp-mensagem"></div>
@@ -392,9 +392,9 @@
         </div></div>
       <div class="dupla" id="pern-datas" hidden>
         <div class="campo"><label for="pern-de">De (dd/mm/aaaa)</label>
-          <input type="text" id="pern-de" inputmode="numeric" placeholder="dd/mm/aaaa"></div>
+          <input type="date" id="pern-de"></div>
         <div class="campo"><label for="pern-ate">Até (dd/mm/aaaa)</label>
-          <input type="text" id="pern-ate" inputmode="numeric" placeholder="dd/mm/aaaa"></div>
+          <input type="date" id="pern-ate"></div>
       </div>
       <div class="campo"><label for="pern-ord">Ordenar por</label>
         <select id="pern-ord">
@@ -414,9 +414,9 @@
         <input type="text" id="lanc-local" placeholder="Ex.: São Gabriel da Cachoeira - AM"></div>
       <div class="dupla">
         <div class="campo"><label for="lanc-de">De (dd/mm/aaaa)</label>
-          <input type="text" id="lanc-de" inputmode="numeric" placeholder="dd/mm/aaaa"></div>
+          <input type="date" id="lanc-de"></div>
         <div class="campo"><label for="lanc-ate">Até (dd/mm/aaaa)</label>
-          <input type="text" id="lanc-ate" inputmode="numeric" placeholder="dd/mm/aaaa"></div>
+          <input type="date" id="lanc-ate"></div>
       </div>
       <div class="campo"><label for="lanc-qtd">Quantidade de pernoites (calculada, ajustável)</label>
         <input type="text" id="lanc-qtd" inputmode="numeric"></div>
@@ -1278,13 +1278,22 @@ function msgGestao(id, tipo, texto) {
   el.className = 'mensagem' + (tipo ? ' ' + tipo : '');
   el.textContent = texto || '';
 }
+function hojeIso() {
+  var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+function valorDataBr(id) {
+  var v = document.getElementById(id).value;
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || '');
+  return m ? m[3] + '/' + m[2] + '/' + m[1] : '';
+}
 function montarGestao() {
   if (gestaoMontada) return;
   gestaoMontada = true;
-  document.getElementById('disp-inicio').value = hojeBr();
-  document.getElementById('disp-termino').value = hojeBr();
-  document.getElementById('lanc-de').value = hojeBr();
-  document.getElementById('lanc-ate').value = hojeBr();
+  document.getElementById('disp-inicio').value = hojeIso();
+  document.getElementById('disp-termino').value = hojeIso();
+  document.getElementById('lanc-de').value = hojeIso();
+  document.getElementById('lanc-ate').value = hojeIso();
   montarChipsLanc(dados.map(function (m) { return m.trigrama; }));
   atualizarPreviaLanc();
 }
@@ -1297,11 +1306,11 @@ document.getElementById('disp-modo').addEventListener('click', function (ev) {
     b.getAttribute('data-modo') === 'data';
 });
 document.getElementById('disp-consultar').addEventListener('click', function () {
-  var inicio = document.getElementById('disp-inicio').value.trim();
+  var inicio = valorDataBr('disp-inicio');
   var modoData = document.querySelector('#disp-modo button.ativo')
     .getAttribute('data-modo') === 'data';
   var termino = modoData ? inicio
-    : document.getElementById('disp-termino').value.trim();
+    : valorDataBr('disp-termino');
   if (!parseBr(inicio) || !parseBr(termino)) {
     msgGestao('disp-mensagem', 'erro', 'Informe datas válidas em dd/mm/aaaa.');
     return;
@@ -1361,8 +1370,8 @@ document.getElementById('pern-consultar').addEventListener('click', function () 
     de.setDate(de.getDate() - dias);
     corpo.de = fmtBr(de); corpo.ate = fmtBr(ate);
   } else if (dias === -1) {
-    corpo.de = document.getElementById('pern-de').value.trim();
-    corpo.ate = document.getElementById('pern-ate').value.trim();
+    corpo.de = valorDataBr('pern-de');
+    corpo.ate = valorDataBr('pern-ate');
     if (!parseBr(corpo.de) || !parseBr(corpo.ate)) {
       msgGestao('pern-mensagem', 'erro', 'Informe datas válidas em dd/mm/aaaa.');
       return;
@@ -1450,8 +1459,8 @@ function crewLanc() {
     function (c) { return c.textContent; });
 }
 function atualizarPreviaLanc() {
-  var de = parseBr(document.getElementById('lanc-de').value);
-  var ate = parseBr(document.getElementById('lanc-ate').value);
+  var de = parseBr(valorDataBr('lanc-de'));
+  var ate = parseBr(valorDataBr('lanc-ate'));
   if (de && ate && ate >= de) {
     document.getElementById('lanc-qtd').value =
       Math.round((ate - de) / 86400000);
@@ -1472,8 +1481,8 @@ document.getElementById('lanc-salvar').addEventListener('click', function () {
   var corpo = { acao: 'salvarPernoite',
     missao: document.getElementById('lanc-missao').value.trim(),
     local: document.getElementById('lanc-local').value.trim(),
-    de: document.getElementById('lanc-de').value.trim(),
-    ate: document.getElementById('lanc-ate').value.trim(),
+    de: valorDataBr('lanc-de'),
+    ate: valorDataBr('lanc-ate'),
     quantidade: document.getElementById('lanc-qtd').value.trim(),
     crew: crewLanc() };
   if (!corpo.missao || !corpo.local || !parseBr(corpo.de) ||
