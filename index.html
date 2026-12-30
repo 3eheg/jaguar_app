@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Controle Jaguar">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0e1319">
-<!-- App Controle Jaguar - index.html v7.0 (28/12/2026) - login Google, Dark Slate, abas HT's, Pau de Sebo individual, Alerta e Destinos -->
+<!-- App Controle Jaguar - index.html v7.1 (30/12/2026) - login Google, Dark Slate, abas HT's, Pau de Sebo individual, Alerta e Destinos -->
 <style>
   :root{
     --bg:#0e1319; --painel:#151d26; --painel2:#1c2733; --linha:#283646;
@@ -1285,6 +1285,7 @@ function montarGestao() {
   document.getElementById('disp-termino').value = hojeBr();
   document.getElementById('lanc-de').value = hojeBr();
   document.getElementById('lanc-ate').value = hojeBr();
+  montarChipsLanc(dados.map(function (m) { return m.trigrama; }));
   atualizarPreviaLanc();
 }
 document.getElementById('disp-modo').addEventListener('click', function (ev) {
