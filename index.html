@@ -174,6 +174,23 @@
     border-radius:12px;padding:10px 8px}
   .pau-card .l{font-size:10px;color:var(--suave);letter-spacing:.05em}
   .pau-card .v{font-size:15px;font-weight:600;margin-top:4px}
+
+  .barra-disp{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:4px 0 12px}
+  .barra-disp .g{background:#2e9e5b}.barra-disp .r{background:#c0392b}
+  .grade-disp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:520px){.grade-disp{grid-template-columns:1fr}}
+  .caixa-disp{background:var(--painel2);border:1px solid var(--borda);border-radius:10px;padding:10px;font-size:13px;line-height:1.7}
+  .caixa-disp.gd{border-color:#2e9e5b}.caixa-disp.rd{border-color:#c0392b}
+  .caixa-disp .bt{font-size:11px;font-weight:700;margin-bottom:6px}
+  .gt{color:#2e9e5b}.rt{color:#e05a4e}.mut{color:var(--suave);font-size:11px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+  .chip{background:var(--painel2);border:1px solid var(--borda);border-radius:99px;padding:6px 12px;font-size:12px;cursor:pointer;color:var(--texto)}
+  .chip.on{background:var(--ouro);color:#151a21;font-weight:700;border-color:var(--ouro)}
+  .rank{font-size:13px;line-height:2}
+  .rb{display:inline-block;vertical-align:middle;height:8px;border-radius:4px;background:var(--ouro)}
+  .rb.m{background:#2e9e5b}
+  .tri-link{cursor:pointer;text-decoration:underline dotted}
+  .campo select{width:100%;padding:12px;border-radius:10px;min-height:48px;background:var(--painel2);color:var(--texto);border:1px solid var(--borda);font-size:14px}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -233,6 +250,8 @@
     <button type="button" data-aba="pau">Minhas HV</button>
     <button type="button" data-aba="alerta">Alerta</button>
     <button type="button" data-aba="destinos">Destinos</button>
+    <button type="button" data-aba="disp" id="aba-disp" hidden>Disponibilidade</button>
+    <button type="button" data-aba="pern" id="aba-pern" hidden>Pernoites</button>
   </nav>
 
   <section id="secao-hts">
@@ -339,6 +358,74 @@
       Verificar e salvar destino
     </button>
     <div class="mensagem" id="destino-mensagem"></div>
+  </section>
+
+  
+  <section id="secao-disp" hidden>
+    <div class="segmentos" id="disp-modo">
+      <button type="button" data-modo="data">Data</button>
+      <button type="button" data-modo="periodo" class="ativo">Período</button>
+    </div>
+    <div class="dupla">
+      <div class="campo"><label for="disp-inicio">Início (dd/mm/aaaa)</label>
+        <input type="text" id="disp-inicio" inputmode="numeric" placeholder="dd/mm/aaaa"></div>
+      <div class="campo" id="disp-termino-campo"><label for="disp-termino">Término (dd/mm/aaaa)</label>
+        <input type="text" id="disp-termino" inputmode="numeric" placeholder="dd/mm/aaaa"></div>
+    </div>
+    <button type="button" class="botao-salvar" id="disp-consultar">Consultar disponibilidade</button>
+    <div class="mensagem" id="disp-mensagem"></div>
+    <div id="disp-conteudo"></div>
+  </section>
+
+  <section id="secao-pern" hidden>
+    <div class="segmentos" id="pern-sub">
+      <button type="button" data-sub="cons" class="ativo">Consultar</button>
+      <button type="button" data-sub="lanc">Lançar</button>
+    </div>
+    <div id="pern-cons">
+      <div class="campo"><label>Período</label>
+        <div class="chips" id="pern-periodo">
+          <span class="chip" data-dias="30">30 dias</span>
+          <span class="chip" data-dias="90">90 dias</span>
+          <span class="chip on" data-dias="0">Ano todo</span>
+          <span class="chip" data-dias="-1">Personalizado</span>
+        </div></div>
+      <div class="dupla" id="pern-datas" hidden>
+        <div class="campo"><label for="pern-de">De (dd/mm/aaaa)</label>
+          <input type="text" id="pern-de" inputmode="numeric" placeholder="dd/mm/aaaa"></div>
+        <div class="campo"><label for="pern-ate">Até (dd/mm/aaaa)</label>
+          <input type="text" id="pern-ate" inputmode="numeric" placeholder="dd/mm/aaaa"></div>
+      </div>
+      <div class="campo"><label for="pern-ord">Ordenar por</label>
+        <select id="pern-ord">
+          <option value="qtd">Maior quantidade de pernoites</option>
+          <option value="rec">Há mais tempo sem pernoitar</option>
+          <option value="ult">Última missão mais recente</option>
+          <option value="az">Trigrama (A–Z)</option>
+        </select></div>
+      <button type="button" class="botao-salvar" id="pern-consultar">Consultar pernoites</button>
+      <div class="mensagem" id="pern-mensagem"></div>
+      <div id="pern-conteudo"></div>
+    </div>
+    <div id="pern-lanc" hidden>
+      <div class="campo"><label for="lanc-missao">Missão</label>
+        <input type="text" id="lanc-missao" placeholder="Ex.: OP ÁGATA CONJUNTA"></div>
+      <div class="campo"><label for="lanc-local">Local</label>
+        <input type="text" id="lanc-local" placeholder="Ex.: São Gabriel da Cachoeira - AM"></div>
+      <div class="dupla">
+        <div class="campo"><label for="lanc-de">De (dd/mm/aaaa)</label>
+          <input type="text" id="lanc-de" inputmode="numeric" placeholder="dd/mm/aaaa"></div>
+        <div class="campo"><label for="lanc-ate">Até (dd/mm/aaaa)</label>
+          <input type="text" id="lanc-ate" inputmode="numeric" placeholder="dd/mm/aaaa"></div>
+      </div>
+      <div class="campo"><label for="lanc-qtd">Quantidade de pernoites (calculada, ajustável)</label>
+        <input type="text" id="lanc-qtd" inputmode="numeric"></div>
+      <p class="escala-info" id="lanc-previa"></p>
+      <div class="campo"><label>Tripulação: toque nos trigramas para marcar</label>
+        <div class="chips" id="lanc-chips"></div></div>
+      <button type="button" class="botao-salvar" id="lanc-salvar">Lançar pernoites</button>
+      <div class="mensagem" id="lanc-mensagem"></div>
+    </div>
   </section>
 
   <footer id="rodape"></footer>
@@ -579,6 +666,8 @@ document.getElementById('abas').addEventListener('click', function (ev) {
   document.getElementById('secao-pau').hidden = aba !== 'pau';
   document.getElementById('secao-alerta').hidden = aba !== 'alerta';
   document.getElementById('secao-destinos').hidden = aba !== 'destinos';
+  document.getElementById('secao-disp').hidden = aba !== 'disp';
+  document.getElementById('secao-pern').hidden = aba !== 'pern';
 });
 
 function opcoesTripulantes(lista, selecionado) {
@@ -661,6 +750,9 @@ function aplicarDados(json) {
   if (json.usuario) {
     document.getElementById('usuario-nome').textContent =
       json.usuario.nome + ' · ' + json.usuario.email;
+    document.getElementById('aba-disp').hidden = !json.usuario.gestao;
+      document.getElementById('aba-pern').hidden = !json.usuario.gestao;
+      if (json.usuario.gestao) montarGestao();
     if (json.usuario.ciente === false) {
       document.getElementById('ciente-fundo').hidden = false;
     }
@@ -1158,6 +1250,260 @@ function iniciarLogin() {
   }
 }
 iniciarLogin();
+
+// ==========================================================
+// ABAS DE GESTAO (v6): Disponibilidade e Pernoites.
+// So aparecem para gestao (servidor confere de novo).
+// Datas em texto dd/mm/aaaa (campo date estoura no iPhone).
+// ==========================================================
+var gestaoMontada = false;
+var dadosPernoites = null;
+function hojeBr() {
+  var h = new Date();
+  return String(h.getDate()).padStart(2, '0') + '/' +
+    String(h.getMonth() + 1).padStart(2, '0') + '/' + h.getFullYear();
+}
+function parseBr(v) {
+  var m = String(v || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (!m) return null;
+  var d = new Date(+m[3], +m[2] - 1, +m[1], 12);
+  return (d.getDate() === +m[1] && d.getMonth() === +m[2] - 1) ? d : null;
+}
+function fmtBr(d) {
+  return String(d.getDate()).padStart(2, '0') + '/' +
+    String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
+}
+function msgGestao(id, tipo, texto) {
+  var el = document.getElementById(id);
+  el.className = 'mensagem' + (tipo ? ' ' + tipo : '');
+  el.textContent = texto || '';
+}
+function montarGestao() {
+  if (gestaoMontada) return;
+  gestaoMontada = true;
+  document.getElementById('disp-inicio').value = hojeBr();
+  document.getElementById('disp-termino').value = hojeBr();
+  document.getElementById('lanc-de').value = hojeBr();
+  document.getElementById('lanc-ate').value = hojeBr();
+  atualizarPreviaLanc();
+}
+document.getElementById('disp-modo').addEventListener('click', function (ev) {
+  var b = ev.target.closest('button[data-modo]'); if (!b) return;
+  document.querySelectorAll('#disp-modo button').forEach(function (x) {
+    x.classList.toggle('ativo', x === b);
+  });
+  document.getElementById('disp-termino-campo').hidden =
+    b.getAttribute('data-modo') === 'data';
+});
+document.getElementById('disp-consultar').addEventListener('click', function () {
+  var inicio = document.getElementById('disp-inicio').value.trim();
+  var modoData = document.querySelector('#disp-modo button.ativo')
+    .getAttribute('data-modo') === 'data';
+  var termino = modoData ? inicio
+    : document.getElementById('disp-termino').value.trim();
+  if (!parseBr(inicio) || !parseBr(termino)) {
+    msgGestao('disp-mensagem', 'erro', 'Informe datas válidas em dd/mm/aaaa.');
+    return;
+  }
+  msgGestao('disp-mensagem', '', 'Consultando...');
+  postar({ acao: 'disponibilidade', inicio: inicio, termino: termino })
+    .then(function (r) { msgGestao('disp-mensagem', '', ''); renderDisp(r); })
+    .catch(function (e) { msgGestao('disp-mensagem', 'erro', e.message); });
+});
+function blocoDisp(titulo, grupo) {
+  var disp = grupo.disponiveis, ind = grupo.indisponiveis;
+  var total = disp.length + ind.length || 1;
+  var html = '<div class="campo"><label>' + titulo + ' — ' + disp.length +
+    ' disponíveis · ' + ind.length + ' indisponíveis</label>' +
+    '<div class="barra-disp"><div class="g" style="width:' +
+    Math.round(disp.length / total * 100) + '%"></div>' +
+    '<div class="r" style="width:' + Math.round(ind.length / total * 100) +
+    '%"></div></div><div class="grade-disp">' +
+    '<div class="caixa-disp gd"><div class="bt gt">DISPONÍVEIS (' +
+    disp.length + ')</div>' + (disp.join(' · ') || '<span class="mut">Ninguém.</span>') +
+    '</div><div class="caixa-disp rd"><div class="bt rt">INDISPONÍVEIS (' +
+    ind.length + ')</div>';
+  html += ind.length ? ind.map(function (p) {
+    return '<b>' + escapar(p.trigrama) + '</b> ' + p.motivos.map(function (m) {
+      return '<span class="mut">' + escapar(m.destino) + ' ' + m.inicio +
+        ' a ' + m.termino + '</span>';
+    }).join('; ');
+  }).join('<br>') : '<span class="mut">Ninguém fora no período.</span>';
+  return html + '</div></div></div>';
+}
+function renderDisp(r) {
+  document.getElementById('disp-conteudo').innerHTML =
+    blocoDisp('Pilotos', r.pilotos) + blocoDisp('Mecânicos', r.mecanicos) +
+    '<p class="escala-info">Reflete os destinos lançados na planilha.</p>';
+}
+document.getElementById('pern-sub').addEventListener('click', function (ev) {
+  var b = ev.target.closest('button[data-sub]'); if (!b) return;
+  document.querySelectorAll('#pern-sub button').forEach(function (x) {
+    x.classList.toggle('ativo', x === b);
+  });
+  document.getElementById('pern-cons').hidden = b.getAttribute('data-sub') !== 'cons';
+  document.getElementById('pern-lanc').hidden = b.getAttribute('data-sub') !== 'lanc';
+});
+document.getElementById('pern-periodo').addEventListener('click', function (ev) {
+  var c = ev.target.closest('.chip'); if (!c) return;
+  document.querySelectorAll('#pern-periodo .chip').forEach(function (x) {
+    x.classList.toggle('on', x === c);
+  });
+  document.getElementById('pern-datas').hidden = c.getAttribute('data-dias') !== '-1';
+});
+document.getElementById('pern-consultar').addEventListener('click', function () {
+  var dias = +document.querySelector('#pern-periodo .chip.on')
+    .getAttribute('data-dias');
+  var corpo = { acao: 'pernoitesConsultar' };
+  if (dias > 0) {
+    var ate = new Date(), de = new Date();
+    de.setDate(de.getDate() - dias);
+    corpo.de = fmtBr(de); corpo.ate = fmtBr(ate);
+  } else if (dias === -1) {
+    corpo.de = document.getElementById('pern-de').value.trim();
+    corpo.ate = document.getElementById('pern-ate').value.trim();
+    if (!parseBr(corpo.de) || !parseBr(corpo.ate)) {
+      msgGestao('pern-mensagem', 'erro', 'Informe datas válidas em dd/mm/aaaa.');
+      return;
+    }
+  }
+  msgGestao('pern-mensagem', '', 'Consultando...');
+  postar(corpo).then(function (r) {
+    msgGestao('pern-mensagem', '', '');
+    dadosPernoites = r;
+    montarChipsLanc(r.trigramas || []);
+    renderPern();
+  }).catch(function (e) { msgGestao('pern-mensagem', 'erro', e.message); });
+});
+document.getElementById('pern-ord').addEventListener('change', renderPern);
+function ordenarPern(lista) {
+  var ord = document.getElementById('pern-ord').value;
+  return lista.slice().sort(function (a, b) {
+    if (ord === 'az') return a.trigrama < b.trigrama ? -1 : 1;
+    if (ord === 'rec') {
+      var ua = a.ultimaMissao ? parseBr(a.ultimaMissao) : null;
+      var ub = b.ultimaMissao ? parseBr(b.ultimaMissao) : null;
+      if (!ua && !ub) return b.total - a.total;
+      if (!ua) return -1; if (!ub) return 1;
+      return ua - ub;
+    }
+    if (ord === 'ult') {
+      var va = a.ultimaMissao ? parseBr(a.ultimaMissao) : null;
+      var vb = b.ultimaMissao ? parseBr(b.ultimaMissao) : null;
+      if (!va && !vb) return b.total - a.total;
+      if (!va) return 1; if (!vb) return -1;
+      return vb - va;
+    }
+    return b.total - a.total;
+  });
+}
+function rankPern(titulo, lista, classe) {
+  var max = Math.max.apply(null, lista.map(function (p) { return p.total; }).concat([1]));
+  return '<div class="campo"><label>' + titulo + '</label><div class="rank">' +
+    ordenarPern(lista).map(function (p) {
+      return '<span class="tri-link" data-tri="' + escapar(p.trigrama) + '">' +
+        escapar(p.trigrama) + '</span> <span class="rb ' + classe +
+        '" style="width:' + Math.round(p.total / max * 55) + '%"></span> ' +
+        p.total + (p.ultimaMissao
+          ? ' <span class="mut">última ' + p.ultimaMissao + '</span>' : '');
+    }).join('<br>') + '</div></div>';
+}
+function renderPern() {
+  if (!dadosPernoites) return;
+  document.getElementById('pern-conteudo').innerHTML =
+    rankPern('Pilotos', dadosPernoites.pilotos, '') +
+    rankPern('Mecânicos', dadosPernoites.mecanicos, 'm') +
+    '<p class="escala-info">Toque num trigrama para ver as missões. ' +
+    'Histórico antigo sem data aparece como "sem data registrada".</p>';
+}
+document.getElementById('pern-conteudo').addEventListener('click', function (ev) {
+  var el = ev.target.closest('.tri-link'); if (!el || !dadosPernoites) return;
+  var tri = el.getAttribute('data-tri');
+  var p = dadosPernoites.pilotos.concat(dadosPernoites.mecanicos)
+    .filter(function (x) { return x.trigrama === tri; })[0];
+  if (!p) return;
+  var corpo = p.missoes.length ? p.missoes.map(function (m) {
+    return '<p class="linha-conf"><b>' + escapar(m.missao) + '</b> — ' +
+      m.dias + ' pernoites' + (m.de
+        ? ' · ' + m.de + ' a ' + m.ate
+        : ' · <span class="mut">sem data registrada</span>') + '</p>';
+  }).join('') : '<p class="linha-conf">Sem pernoites no período.</p>';
+  abrirModal(tri + ' — ' + p.total + ' pernoites', corpo,
+    [{ rotulo: 'Fechar', classe: 'botao-cancelar', acao: fecharModal }]);
+});
+function montarChipsLanc(trigramas) {
+  var caixa = document.getElementById('lanc-chips');
+  if (caixa.children.length) return;
+  trigramas.forEach(function (t) {
+    var s = document.createElement('span');
+    s.className = 'chip'; s.textContent = t;
+    s.addEventListener('click', function () {
+      s.classList.toggle('on'); atualizarPreviaLanc();
+    });
+    caixa.appendChild(s);
+  });
+}
+function crewLanc() {
+  return Array.prototype.map.call(
+    document.querySelectorAll('#lanc-chips .chip.on'),
+    function (c) { return c.textContent; });
+}
+function atualizarPreviaLanc() {
+  var de = parseBr(document.getElementById('lanc-de').value);
+  var ate = parseBr(document.getElementById('lanc-ate').value);
+  if (de && ate && ate >= de) {
+    document.getElementById('lanc-qtd').value =
+      Math.round((ate - de) / 86400000);
+  }
+  var missao = document.getElementById('lanc-missao').value.trim() || 'MISSÃO';
+  var local = document.getElementById('lanc-local').value.trim() || 'LOCAL';
+  document.getElementById('lanc-previa').textContent =
+    'Prévia do lançamento: ' + missao.toUpperCase() + ' / ' +
+    local.toUpperCase() + ' — ' +
+    (document.getElementById('lanc-qtd').value || 0) + ' pernoites para ' +
+    (crewLanc().join(', ') || 'ninguém marcado ainda') + '.';
+}
+['lanc-missao', 'lanc-local', 'lanc-de', 'lanc-ate', 'lanc-qtd']
+  .forEach(function (id) {
+    document.getElementById(id).addEventListener('input', atualizarPreviaLanc);
+  });
+document.getElementById('lanc-salvar').addEventListener('click', function () {
+  var corpo = { acao: 'salvarPernoite',
+    missao: document.getElementById('lanc-missao').value.trim(),
+    local: document.getElementById('lanc-local').value.trim(),
+    de: document.getElementById('lanc-de').value.trim(),
+    ate: document.getElementById('lanc-ate').value.trim(),
+    quantidade: document.getElementById('lanc-qtd').value.trim(),
+    crew: crewLanc() };
+  if (!corpo.missao || !corpo.local || !parseBr(corpo.de) ||
+      !parseBr(corpo.ate) || !corpo.crew.length) {
+    msgGestao('lanc-mensagem', 'erro',
+      'Preencha missão, local, datas válidas e marque a tripulação.');
+    return;
+  }
+  abrirModal('Confirmar lançamento de pernoites',
+    '<p class="linha-conf">' + escapar(corpo.missao.toUpperCase() + ' / ' +
+      corpo.local.toUpperCase()) + '</p>' +
+    '<p class="linha-conf">' + corpo.de + ' a ' + corpo.ate + ' · ' +
+    escapar(corpo.quantidade) + ' pernoites · ' +
+    escapar(corpo.crew.join(', ')) + '</p>',
+    [{ rotulo: 'Cancelar', classe: 'botao-cancelar', acao: fecharModal },
+     { rotulo: 'Confirmar e lançar', classe: 'botao-confirmar',
+       acao: function (b) {
+         b.disabled = true;
+         postar(corpo).then(function (salvo) {
+           fecharModal();
+           msgGestao('lanc-mensagem', 'ok', 'Lançado na planilha: ' +
+             salvo.missao + ' — ' + salvo.quantidade + ' pernoites para ' +
+             salvo.crew.join(', ') + '.');
+           dadosPernoites = null;
+         }).catch(function (e) {
+           fecharModal();
+           msgGestao('lanc-mensagem', 'erro', 'Não consegui lançar: ' + e.message);
+         });
+       } }]);
+});
+
 </script>
 </body>
 </html>
