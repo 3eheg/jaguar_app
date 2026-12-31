@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#0e1319">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<!-- App Controle Jaguar - index.html v7.4 (30/12/2026) - gaveta lateral, cabecalho fixo, fonte tecnica - login Google, Dark Slate, abas HT's, Pau de Sebo individual, Alerta e Destinos -->
+<!-- App Controle Jaguar - index.html v7.4.1 (30/12/2026) - gaveta lateral, cabecalho fixo, fonte tecnica - login Google, Dark Slate, abas HT's, Pau de Sebo individual, Alerta e Destinos -->
 <style>
   :root{
     --bg:#0e1319; --painel:#151d26; --painel2:#1c2733; --linha:#283646;
@@ -22,11 +22,52 @@
   body{margin:0;background:var(--bg);color:var(--texto);
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   .app{max-width:720px;margin:0 auto;padding:92px 14px 48px}
-  .abas{display:flex;gap:6px;margin:16px 0;flex-wrap:wrap}
-  .abas span{padding:8px 14px;border-radius:999px;border:1px solid var(--linha);
-    font-size:14px;font-weight:600;color:var(--suave)}
-  .abas span.ativa{background:var(--ouro);border-color:var(--ouro);color:#141003}
-  .abas span.breve{opacity:.45}
+  .topo{position:fixed;top:0;left:0;right:0;z-index:11;display:flex;align-items:center;
+    gap:12px;padding:10px 14px calc(10px);background:rgba(14,19,25,.92);
+    border-bottom:1px solid var(--linha);backdrop-filter:blur(8px)}
+  .topo .tit{flex:1;text-align:center}
+  .topo .tit b{font-family:'Barlow Condensed',system-ui,sans-serif;text-transform:uppercase;
+    font-size:24px;font-weight:600;letter-spacing:.06em;display:block;line-height:1}
+  .topo .tit span{font-family:'JetBrains Mono',monospace;color:var(--ouro);
+    letter-spacing:.3em;text-transform:uppercase;font-size:10px;padding-left:.3em}
+  .topo .iniciais{width:38px;height:38px;flex:none;border-radius:50%;
+    border:1.5px solid var(--ouro);color:var(--ouro);display:flex;
+    align-items:center;justify-content:center;font-weight:700;font-size:13px}
+  .hamburguer{width:42px;height:42px;flex:none;
+    border-radius:12px;border:1px solid var(--linha);background:var(--painel);
+    color:#c7d3df;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .hamburguer svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+  .veu{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:12}
+  .abas{position:fixed;top:10px;left:10px;bottom:10px;z-index:13;width:280px;max-width:84vw;
+    display:flex;flex-direction:column;gap:2px;padding:18px 14px;overflow:auto;
+    background:var(--painel);border:1px solid var(--linha);border-radius:20px;
+    transform:translateX(-110%);transition:transform .22s ease}
+  .abas.aberta{transform:none;box-shadow:12px 0 36px rgba(0,0,0,.55)}
+  .abas .fechar{position:absolute;top:12px;right:12px;background:none;border:none;
+    color:var(--suave);font-size:20px;cursor:pointer;padding:6px}
+  .abas .cab{margin:0 6px 14px;text-align:center}
+  .abas .cab img{width:104px;height:auto;display:block;margin:0 auto 10px;border-radius:10px}
+  .abas .cab b{font-size:20px;font-weight:600;display:block}
+  .abas .cab span{color:var(--ouro);font-size:13px;letter-spacing:.1em}
+  .abas button{display:flex;align-items:center;gap:13px;width:100%;text-align:left;
+    background:none;border:1px solid transparent;border-radius:12px;cursor:pointer;
+    color:#dbe5ee;font-size:16px;font-weight:500;padding:9px 10px;min-height:52px}
+  .abas button svg{width:24px;height:24px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .abas button .seta{margin-left:auto;color:var(--suave);font-size:18px}
+  .abas button.ativa{color:var(--ouro);background:rgba(201,162,77,.12);
+    border-color:rgba(201,162,77,.45)}
+  .abas button.ativa svg{filter:drop-shadow(0 0 5px rgba(201,162,77,.8))}
+  .abas .sep{display:flex;align-items:center;gap:10px;color:var(--ouro);
+    font-size:11px;letter-spacing:.18em;margin:16px 4px 8px}
+  .abas .sep::before,.abas .sep::after{content:'';flex:1;height:1px;background:var(--linha)}
+  .abas .rodape-menu{margin-top:auto;border-top:1px solid var(--linha);
+    padding-top:14px;display:flex;align-items:center;gap:11px}
+  .abas .iniciais{width:42px;height:42px;flex:none;border-radius:50%;
+    border:1.5px solid var(--ouro);color:var(--ouro);display:flex;
+    align-items:center;justify-content:center;font-weight:700;font-size:14px}
+  .abas .rodape-menu b{display:block;font-size:15px}
+  .abas .rodape-menu span{color:var(--suave);font-size:12px}
+  .abas .versao{text-align:center;color:var(--suave);font-size:12px;margin-top:12px}
   .segmentos{display:flex;gap:6px;margin-bottom:12px}
   .segmentos button{flex:1;padding:11px 6px;border-radius:10px;cursor:pointer;
     border:1px solid var(--linha);background:var(--painel);color:var(--suave);
@@ -74,9 +115,6 @@
   .estado button{margin-top:14px;padding:12px 22px;border-radius:10px;border:none;
     background:var(--ouro);color:#141003;font-weight:700;font-size:15px;cursor:pointer;min-height:48px}
   footer{color:var(--suave);font-size:12px;text-align:center;margin-top:28px}
-  .abas button{padding:8px 14px;border-radius:999px;border:1px solid var(--linha);
-    font-size:14px;font-weight:600;color:var(--suave);background:transparent;cursor:pointer;min-height:40px}
-  .abas button.ativa{background:var(--ouro);border-color:var(--ouro);color:#141003}
   .campo{margin-bottom:12px;min-width:0}
   .campo input[type="date"]{min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none}
   .campo label{display:block;font-size:13px;color:var(--suave);margin-bottom:5px;font-weight:600}
@@ -260,7 +298,7 @@
     <button type="button" data-aba="pern" id="aba-pern" hidden><svg viewBox="0 0 24 24"><path d="M3 18v-8M3 14h18v4M3 16h18M6 14v-2a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Pernoites<span class="seta">›</span></button>
     <div class="rodape-menu"><div class="iniciais" id="menu-iniciais">–</div>
       <div><b id="menu-nome">—</b><span>3ª EHEG</span></div></div>
-    <div class="versao">v7.4</div>
+    <div class="versao">v7.4.1</div>
   </nav>
 
   <section id="secao-hts">
