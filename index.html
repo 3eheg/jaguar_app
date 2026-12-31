@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#0e1319">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<!-- App Controle Jaguar - index.html v7.8.2 (31/12/2026) - loading na tela inicial ate receber dados do usuario, alerta HT essenciais na Disponibilidade, tela inicial com Aviso da Esquadrilha, sessao 30 dias, leitura offline - gaveta lateral, cabecalho fixo, fonte tecnica - login Google, Dark Slate, abas HT's, Pau de Sebo individual, Alerta e Destinos -->
+<!-- App Controle Jaguar - index.html v7.8.3 (31/12/2026) - abertura instantanea com perfil local + indicador Atualizando, alerta HT essenciais na Disponibilidade, tela inicial com Aviso da Esquadrilha, sessao 30 dias, leitura offline - gaveta lateral, cabecalho fixo, fonte tecnica - login Google, Dark Slate, abas HT's, Pau de Sebo individual, Alerta e Destinos -->
 <style>
   :root{
     --bg:#0e1319; --painel:#151d26; --painel2:#1c2733; --linha:#283646;
@@ -237,8 +237,14 @@
   .tri-link{cursor:pointer;text-decoration:underline dotted}
   .campo select{width:100%;padding:12px;border-radius:10px;min-height:48px;background:var(--painel2);color:var(--texto);border:1px solid var(--linha);font-size:14px}
   .ini-saud{margin:2px 0 16px}
+  .ini-saud-topo{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .ini-saud h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
   .ini-saud p{margin:4px 0 0;color:var(--suave);font-size:13px}
+  .ini-sync{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--suave);
+    background:var(--painel);border:1px solid var(--linha);border-radius:99px;padding:4px 10px;white-space:nowrap}
+  .ini-sync[hidden]{display:none}
+  .mini-spin{width:11px;height:11px;border-radius:50%;border:2px solid var(--linha);
+    border-top-color:var(--ouro);animation:girar .8s linear infinite}
   .ini-card{background:var(--painel);border:1px solid var(--linha);border-radius:14px;
     padding:16px;margin-bottom:14px}
   .ini-card.clicavel{cursor:pointer;transition:border-color .15s ease,background .15s ease}
@@ -354,14 +360,17 @@
     <button type="button" data-aba="pern" id="aba-pern" hidden><svg viewBox="0 0 24 24"><path d="M3 18v-8M3 14h18v4M3 16h18M6 14v-2a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Pernoites<span class="seta">›</span></button>
     <div class="rodape-menu"><div class="iniciais" id="menu-iniciais">–</div>
       <div><b id="menu-nome">—</b><span>3ª EHEG</span></div></div>
-    <div class="versao">v7.8.2</div>
+    <div class="versao">v7.8.3</div>
   </nav>
 
   <section id="secao-inicio">
     <div id="ini-carregando"></div>
     <div id="ini-conteudo" hidden>
       <div class="ini-saud">
-        <h1 id="ini-ola">Olá</h1>
+        <div class="ini-saud-topo">
+          <h1 id="ini-ola">Olá</h1>
+          <span class="ini-sync" id="ini-sync" hidden><span class="mini-spin"></span>Atualizando</span>
+        </div>
         <p id="ini-sub">—</p>
       </div>
 
@@ -604,6 +613,7 @@ var dadosAlerta = { pilotos: [], mecanicos: [], dias: [] };
 var dadosAviso = { texto: '', atualizadoEm: '', por: '' };
 var usuarioAtual = null;
 var pauAtual = null;
+var perfilCache = null;
 var categoriasDestino = ['FÉRIAS', 'DISPENSA', 'MISSÃO', 'ESTÁGIO',
   'TRÂNSITO', 'NÚPCIAS', 'INSTALAÇÃO', 'SIMULADOR', 'UTEPAS', 'OUTRO'];
 var grupoAtual = 'Pilotos';
@@ -643,10 +653,35 @@ function semAcento(texto) {
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
+function lerPerfilLocal() {
+  try {
+    var p = JSON.parse(localStorage.getItem('jaguar_perfil_2027') || 'null');
+    if (p && (p.nome || p.nomeGuerra)) return p;
+  } catch (ignorar) {}
+  try {
+    if (tokenLogin && tokenLogin.indexOf('JAG.') === 0) {
+      var b64 = tokenLogin.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      var bin = atob(b64);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var txt = (typeof TextDecoder !== 'undefined')
+        ? new TextDecoder('utf-8').decode(bytes) : bin;
+      var obj = JSON.parse(txt);
+      if (obj && obj.n) {
+        return { nome: obj.n, email: obj.e || '', gestao: false,
+          nomeGuerra: '', trigrama: '' };
+      }
+    }
+  } catch (ignorar) {}
+  return null;
+}
+
 function carregar() {
   var lista = document.getElementById('lista');
   var iniCarregando = document.getElementById('ini-carregando');
   var iniConteudo = document.getElementById('ini-conteudo');
+  var iniSync = document.getElementById('ini-sync');
   if (API_URL.indexOf('COLE_AQUI') === 0) {
     var msgUrl = '<div class="estado">Falta colar a URL do Apps Script' +
       ' na constante API_URL deste arquivo.</div>';
@@ -658,12 +693,22 @@ function carregar() {
   var guardado = null;
   try { guardado = JSON.parse(localStorage.getItem('jaguar_payload_2027')); }
   catch (ignorar) { guardado = null; }
-  if (guardado && guardado.ok) aplicarDados(guardado);
-  else {
-    lista.innerHTML = '<div class="carregando"><div class="spinner"></div>Carregando dados da planilha...</div>';
-  }
-  if (!usuarioAtual) {
-    iniCarregando.innerHTML = '<div class="carregando"><div class="spinner"></div>Carregando seus dados...</div>';
+  var perfilLocal = lerPerfilLocal();
+  if (!perfilCache && perfilLocal) perfilCache = perfilLocal;
+  if (guardado && guardado.ok) {
+    var baseLocal = guardado;
+    if (!usuarioAtual && perfilLocal) {
+      baseLocal = Object.assign({}, guardado, {
+        usuario: { nome: perfilLocal.nome, email: perfilLocal.email || '',
+          gestao: !!perfilLocal.gestao }
+      });
+    }
+    aplicarDados(baseLocal);
+    iniSync.hidden = false;
+  } else {
+    var msgCarregando = '<div class="carregando"><div class="spinner"></div>Carregando seus dados...</div>';
+    lista.innerHTML = msgCarregando;
+    iniCarregando.innerHTML = msgCarregando;
     iniConteudo.hidden = true;
   }
   var url = API_URL + '?token=' + encodeURIComponent(tokenLogin || '');
@@ -688,10 +733,22 @@ function carregar() {
         copia._carregadoEm = new Date().toLocaleString('pt-BR',
               { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
             localStorage.setItem('jaguar_payload_2027', JSON.stringify(copia));
+        if (json.usuario) {
+          perfilCache = {
+            nome: json.usuario.nome || '',
+            email: json.usuario.email || '',
+            gestao: !!json.usuario.gestao,
+            nomeGuerra: (json.pauDeSebo && json.pauDeSebo.meu && json.pauDeSebo.meu.nome) || '',
+            trigrama: (json.pauDeSebo && json.pauDeSebo.meu && json.pauDeSebo.meu.trigrama) || ''
+          };
+          localStorage.setItem('jaguar_perfil_2027', JSON.stringify(perfilCache));
+        }
       } catch (ignorar) {}
+      iniSync.hidden = true;
       aplicarDados(json);
     })
     .catch(function (erro) {
+      iniSync.hidden = true;
       if (guardado && guardado.ok) {
         renderInicio(true); // offline: libera tela inicial com dados em cache
         return;
@@ -934,9 +991,14 @@ function montarAlerta() {
 // TELA INICIAL (v7.8): Aviso da Esquadrilha (editavel pela
 // gestao), Alerta de Hoje e resumo das HT's Essenciais.
 // ==========================================================
-function meuMilitarAtual() {
+function meuTrigramaAtual() {
   var tri = (pauAtual && pauAtual.meu && pauAtual.meu.trigrama)
-    ? String(pauAtual.meu.trigrama).trim().toUpperCase() : '';
+    ? pauAtual.meu.trigrama
+    : (perfilCache && perfilCache.trigrama ? perfilCache.trigrama : '');
+  return String(tri || '').trim().toUpperCase();
+}
+function meuMilitarAtual() {
+  var tri = meuTrigramaAtual();
   if (!tri) return null;
   return dados.filter(function (m) {
     return String(m.trigrama || '').trim().toUpperCase() === tri;
@@ -956,7 +1018,9 @@ function renderInicio(permitirSemUsuario) {
   // Saudacao + data de hoje
   var nomeSaud = (pauAtual && pauAtual.meu && pauAtual.meu.nome)
     ? pauAtual.meu.nome
-    : (usuarioAtual && usuarioAtual.nome ? usuarioAtual.nome.split(' ')[0] : '');
+    : (perfilCache && perfilCache.nomeGuerra
+      ? perfilCache.nomeGuerra
+      : (usuarioAtual && usuarioAtual.nome ? usuarioAtual.nome.split(' ')[0] : ''));
   document.getElementById('ini-ola').textContent = nomeSaud ? 'Olá, ' + nomeSaud : 'Olá';
   var agora = new Date();
   var dataExt = agora.toLocaleDateString('pt-BR',
@@ -994,8 +1058,7 @@ function renderInicio(permitirSemUsuario) {
   elEscala.textContent = 'Escala ' + escalaHoje;
   elEscala.className = 'ini-escala ' + escalaHoje;
 
-  var meuTri = (pauAtual && pauAtual.meu && pauAtual.meu.trigrama)
-    ? String(pauAtual.meu.trigrama).trim().toUpperCase() : '';
+  var meuTri = meuTrigramaAtual();
   var elTrip = document.getElementById('ini-alerta-trip');
   if (diaHoje) {
     var slots = [['PO', diaHoje.po], ['PB', diaHoje.pb],
@@ -1646,11 +1709,13 @@ function sair(motivo) {
   tokenLogin = null;
   usuarioAtual = null;
   pauAtual = null;
+  perfilCache = null;
   dadosAviso = { texto: '', atualizadoEm: '', por: '' };
   try {
     localStorage.removeItem('jaguar_sessao_2027');
     sessionStorage.removeItem('jaguar_token');
     localStorage.removeItem('jaguar_payload_2027');
+    localStorage.removeItem('jaguar_perfil_2027');
   } catch (e) {}
   var msg = '';
   if (motivo === 'LOGIN_NAO_AUTORIZADO') {
@@ -1660,6 +1725,7 @@ function sair(motivo) {
   }
   document.getElementById('login-erro').textContent = msg;
   document.getElementById('topo-iniciais').textContent = '–';
+  document.getElementById('ini-sync').hidden = true;
   document.getElementById('ini-conteudo').hidden = true;
   document.getElementById('ini-carregando').innerHTML = '';
   irParaAba('inicio');
@@ -2042,7 +2108,7 @@ document.getElementById('lanc-salvar').addEventListener('click', function () {
 <script>
 // Auto-atualizacao: se o servidor tiver versao mais nova, recarrega uma vez.
 (function () {
-  var VERSAO = '7.8.2';
+  var VERSAO = '7.8.3';
   try {
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.text(); })
