@@ -241,6 +241,7 @@
     <p>3a EHEG · entre com a sua conta Google</p>
     <div id="botao-google"></div>
     <div class="login-erro" id="login-erro"></div>
+    <div class="login-erro" id="aviso-navegador" hidden>Você abriu pelo navegador interno do WhatsApp (ou outro app) e o login do Google não funciona aqui. Toque nos três pontos e escolha <b>Abrir no Safari/Chrome</b>, ou copie o link e cole no navegador.</div>
   </div>
 </div>
 <div class="ciente-fundo" id="ciente-fundo" hidden>
@@ -301,7 +302,7 @@
     <button type="button" data-aba="pern" id="aba-pern" hidden><svg viewBox="0 0 24 24"><path d="M3 18v-8M3 14h18v4M3 16h18M6 14v-2a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Pernoites<span class="seta">›</span></button>
     <div class="rodape-menu"><div class="iniciais" id="menu-iniciais">–</div>
       <div><b id="menu-nome">—</b><span>3ª EHEG</span></div></div>
-    <div class="versao">v7.5</div>
+    <div class="versao">v7.5.1</div>
   </nav>
 
   <section id="secao-hts">
@@ -1321,6 +1322,9 @@ function iniciarLogin() {
   }
 }
 iniciarLogin();
+if (/WhatsApp|FBAN|FBAV|Instagram|Messenger/i.test(navigator.userAgent)) {
+  document.getElementById('aviso-navegador').hidden = false;
+}
 
 // ==========================================================
 // ABAS DE GESTAO (v6): Disponibilidade e Pernoites.
@@ -1589,7 +1593,7 @@ document.getElementById('lanc-salvar').addEventListener('click', function () {
 <script>
 // Auto-atualizacao: se o servidor tiver versao mais nova, recarrega uma vez.
 (function () {
-  var VERSAO = '7.5';
+  var VERSAO = '7.5.1';
   try {
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.text(); })
