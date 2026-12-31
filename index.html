@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#0e1319">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<!-- App Controle Jaguar - index.html v7.8 (31/12/2026) - tela inicial com Aviso da Esquadrilha, sessao 30 dias, leitura offline - gaveta lateral, cabecalho fixo, fonte tecnica - login Google, Dark Slate, abas HT's, Pau de Sebo individual, Alerta e Destinos -->
+<!-- App Controle Jaguar - index.html v7.8.1 (31/12/2026) - alerta HT essenciais na Disponibilidade, tela inicial com Aviso da Esquadrilha, sessao 30 dias, leitura offline - gaveta lateral, cabecalho fixo, fonte tecnica - login Google, Dark Slate, abas HT's, Pau de Sebo individual, Alerta e Destinos -->
 <style>
   :root{
     --bg:#0e1319; --painel:#151d26; --painel2:#1c2733; --linha:#283646;
@@ -222,6 +222,12 @@
   .caixa-disp.gd{border-color:#2e9e5b}.caixa-disp.rd{border-color:#c0392b}
   .caixa-disp .bt{font-size:11px;font-weight:700;margin-bottom:6px}
   .gt{color:#2e9e5b}.rt{color:#e05a4e}.mut{color:var(--suave);font-size:11px}
+  .disp-tri-al{color:var(--ambar);font-weight:600}
+  .disp-tri-al.venc{color:var(--vermelho)}
+  .disp-hts-al{margin-top:10px;padding-top:8px;border-top:1px dashed var(--linha);font-size:12px;line-height:1.55}
+  .disp-hts-al .at{font-size:11px;font-weight:700;color:var(--ambar);margin-bottom:4px;letter-spacing:.03em}
+  .disp-hts-al .ht-v{color:var(--vermelho)}
+  .disp-hts-al .ht-a{color:var(--ambar)}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
   .chip{background:var(--painel2);border:1px solid var(--linha);border-radius:99px;padding:6px 12px;font-size:12px;cursor:pointer;color:var(--texto)}
   .chip.on{background:var(--ouro);color:#151a21;font-weight:700;border-color:var(--ouro)}
@@ -348,7 +354,7 @@
     <button type="button" data-aba="pern" id="aba-pern" hidden><svg viewBox="0 0 24 24"><path d="M3 18v-8M3 14h18v4M3 16h18M6 14v-2a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Pernoites<span class="seta">›</span></button>
     <div class="rodape-menu"><div class="iniciais" id="menu-iniciais">–</div>
       <div><b id="menu-nome">—</b><span>3ª EHEG</span></div></div>
-    <div class="versao">v7.8</div>
+    <div class="versao">v7.8.1</div>
   </nav>
 
   <section id="secao-inicio">
@@ -1767,12 +1773,60 @@ document.getElementById('disp-consultar').addEventListener('click', function () 
   }
   msgGestao('disp-mensagem', '', 'Consultando...');
   postar({ acao: 'disponibilidade', inicio: inicio, termino: termino })
-    .then(function (r) { msgGestao('disp-mensagem', '', ''); renderDisp(r); })
+    .then(function (r) { msgGestao('disp-mensagem', '', ''); renderDisp(r, inicio, termino); })
     .catch(function (e) { msgGestao('disp-mensagem', 'erro', e.message); });
 });
-function blocoDisp(titulo, grupo) {
+function alertasHtDisp(trigrama, tIni, tFim) {
+  var tri = String(trigrama || '').trim().toUpperCase();
+  var mil = dados.filter(function (m) {
+    return String(m.trigrama || '').trim().toUpperCase() === tri;
+  })[0];
+  if (!mil || !mil.manobras) return [];
+  var achados = [];
+  mil.manobras.forEach(function (item) {
+    if (!ehEssencial(mil, item) || !item.validade) return;
+    var dt = parseBr(item.validade);
+    if (!dt) return;
+    var tVal = dt.getTime();
+    if (tVal <= tFim) {
+      achados.push({
+        nome: item.nome,
+        validade: item.validade,
+        tVal: tVal,
+        jaVencida: tVal < tIni
+      });
+    }
+  });
+  achados.sort(function (a, b) { return a.tVal - b.tVal; });
+  return achados;
+}
+function blocoDisp(titulo, grupo, tIni, tFim) {
   var disp = grupo.disponiveis, ind = grupo.indisponiveis;
   var total = disp.length + ind.length || 1;
+  var mesmoDia = tIni === tFim;
+  var alertasLista = [];
+  var dispHtml = disp.length ? disp.map(function (t) {
+    var als = (tIni && tFim) ? alertasHtDisp(t, tIni, tFim) : [];
+    if (!als.length) return escapar(t);
+    var temVenc = als.some(function (a) { return a.jaVencida; });
+    alertasLista.push({ trigrama: t, itens: als });
+    return '<span class="disp-tri-al' + (temVenc ? ' venc' : '') + '">' +
+      escapar(t) + ' ⚠</span>';
+  }).join(' · ') : '<span class="mut">Ninguém.</span>';
+  var blocoAlertas = '';
+  if (alertasLista.length) {
+    blocoAlertas = '<div class="disp-hts-al"><div class="at">⚠ ATENÇÃO — HT\'s ESSENCIAIS (' +
+      alertasLista.length + ')</div>' +
+      alertasLista.map(function (p) {
+        return '<b>' + escapar(p.trigrama) + '</b> — ' + p.itens.map(function (a) {
+          var rot = a.jaVencida
+            ? 'já vencida ' + a.validade.slice(0, 5)
+            : (mesmoDia ? 'vence no dia' : 'vence ' + a.validade.slice(0, 5));
+          return '<span class="' + (a.jaVencida ? 'ht-v' : 'ht-a') + '">' +
+            escapar(a.nome) + ' (' + escapar(rot) + ')</span>';
+        }).join(', ');
+      }).join('<br>') + '</div>';
+  }
   var html = '<div class="campo"><label>' + titulo + ' — ' + disp.length +
     ' disponíveis · ' + ind.length + ' indisponíveis</label>' +
     '<div class="barra-disp"><div class="g" style="width:' +
@@ -1780,7 +1834,7 @@ function blocoDisp(titulo, grupo) {
     '<div class="r" style="width:' + Math.round(ind.length / total * 100) +
     '%"></div></div><div class="grade-disp">' +
     '<div class="caixa-disp gd"><div class="bt gt">DISPONÍVEIS (' +
-    disp.length + ')</div>' + (disp.join(' · ') || '<span class="mut">Ninguém.</span>') +
+    disp.length + ')</div>' + dispHtml + blocoAlertas +
     '</div><div class="caixa-disp rd"><div class="bt rt">INDISPONÍVEIS (' +
     ind.length + ')</div>';
   html += ind.length ? ind.map(function (p) {
@@ -1791,10 +1845,14 @@ function blocoDisp(titulo, grupo) {
   }).join('<br>') : '<span class="mut">Ninguém fora no período.</span>';
   return html + '</div></div></div>';
 }
-function renderDisp(r) {
+function renderDisp(r, inicio, termino) {
+  var dIni = parseBr(inicio), dFim = parseBr(termino || inicio);
+  var tIni = dIni ? dIni.getTime() : 0;
+  var tFim = dFim ? dFim.getTime() : 0;
   document.getElementById('disp-conteudo').innerHTML =
-    blocoDisp('Pilotos', r.pilotos) + blocoDisp('Mecânicos', r.mecanicos) +
-    '<p class="escala-info">Reflete os destinos lançados na planilha.</p>';
+    blocoDisp('Pilotos', r.pilotos, tIni, tFim) +
+    blocoDisp('Mecânicos', r.mecanicos, tIni, tFim) +
+    '<p class="escala-info">Reflete os destinos lançados e cruza com as HT\'s essenciais da planilha.</p>';
 }
 document.getElementById('pern-sub').addEventListener('click', function (ev) {
   var b = ev.target.closest('button[data-sub]'); if (!b) return;
@@ -1974,7 +2032,7 @@ document.getElementById('lanc-salvar').addEventListener('click', function () {
 <script>
 // Auto-atualizacao: se o servidor tiver versao mais nova, recarrega uma vez.
 (function () {
-  var VERSAO = '7.8';
+  var VERSAO = '7.8.1';
   try {
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.text(); })
