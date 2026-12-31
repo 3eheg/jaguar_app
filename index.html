@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#0e1319">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<!-- App Controle Jaguar - index.html v7.6.1 (31/12/2026) - leitura offline - gaveta lateral, cabecalho fixo, fonte tecnica - login Google, Dark Slate, abas HT's, Pau de Sebo individual, Alerta e Destinos -->
+<!-- App Controle Jaguar - index.html v7.7 (31/12/2026) - sessao 30 dias, leitura offline - gaveta lateral, cabecalho fixo, fonte tecnica - login Google, Dark Slate, abas HT's, Pau de Sebo individual, Alerta e Destinos -->
 <style>
   :root{
     --bg:#0e1319; --painel:#151d26; --painel2:#1c2733; --linha:#283646;
@@ -302,7 +302,7 @@
     <button type="button" data-aba="pern" id="aba-pern" hidden><svg viewBox="0 0 24 24"><path d="M3 18v-8M3 14h18v4M3 16h18M6 14v-2a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Pernoites<span class="seta">›</span></button>
     <div class="rodape-menu"><div class="iniciais" id="menu-iniciais">–</div>
       <div><b id="menu-nome">—</b><span>3ª EHEG</span></div></div>
-    <div class="versao">v7.6.1</div>
+    <div class="versao">v7.7</div>
   </nav>
 
   <section id="secao-hts">
@@ -498,7 +498,10 @@
 var API_URL = 'https://script.google.com/macros/s/AKfycbyqxO9NJkW-Cl8UIgWmZlmBsGEKs-FGozWc6xgHPbyEGxwqNdgZrjUsOaTfWCbTpVQy/exec';
 var CLIENT_ID_GOOGLE = '140039652361-bjt7snug8mtem5qalec4ts20g2cerb7f.apps.googleusercontent.com';
 var tokenLogin = null;
-try { tokenLogin = sessionStorage.getItem('jaguar_token'); } catch (e) {}
+try {
+  tokenLogin = localStorage.getItem('jaguar_sessao_2027') ||
+    sessionStorage.getItem('jaguar_token');
+} catch (e) {}
 
 var dados = [];            // militares vindos da API
 var dadosAlerta = { pilotos: [], mecanicos: [], dias: [] };
@@ -558,13 +561,20 @@ function carregar() {
     .then(function (r) { return r.json(); })
     .then(function (json) {
       if (!json.ok) {
-        if (String(json.erro).indexOf('LOGIN_') !== -1) { sair(); }
+        if (String(json.erro).indexOf('LOGIN_') !== -1) { sair(json.erro); }
         throw new Error(json.erro || 'Erro desconhecido na API.');
+      }
+      if (json.sessao) {
+        tokenLogin = json.sessao;
+        try {
+          localStorage.setItem('jaguar_sessao_2027', json.sessao);
+          sessionStorage.removeItem('jaguar_token');
+        } catch (ignorar) {}
       }
       // Cache local sem os dados individuais do Pau de Sebo.
       try {
         var copia = Object.assign({}, json);
-        delete copia.pauDeSebo; delete copia.usuario;
+        delete copia.pauDeSebo; delete copia.usuario; delete copia.sessao;
         copia._carregadoEm = new Date().toLocaleString('pt-BR',
               { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
             localStorage.setItem('jaguar_payload_2027', JSON.stringify(copia));
@@ -982,7 +992,7 @@ function postar(corpo) {
   }).then(function (r) { return r.json(); })
     .then(function (json) {
       if (!json.ok) {
-        if (String(json.erro).indexOf('LOGIN_') !== -1) { sair(); }
+        if (String(json.erro).indexOf('LOGIN_') !== -1) { sair(json.erro); }
         throw new Error(json.erro || 'Erro na API.');
       }
       return json.salvo;
@@ -1268,23 +1278,33 @@ function renderizarPau(r) {
 function entrar(credencial) {
   tokenLogin = credencial;
   try { sessionStorage.setItem('jaguar_token', credencial); } catch (e) {}
+  document.getElementById('login-erro').textContent = '';
   document.getElementById('login-fundo').hidden = true;
   document.getElementById('app').hidden = false;
   carregar();
 }
-function sair() {
+function sair(motivo) {
   tokenLogin = null;
   try {
+    localStorage.removeItem('jaguar_sessao_2027');
     sessionStorage.removeItem('jaguar_token');
     localStorage.removeItem('jaguar_payload_2027');
   } catch (e) {}
+  var msg = '';
+  if (motivo === 'LOGIN_NAO_AUTORIZADO') {
+    msg = 'Acesso não autorizado. Seu e-mail não está cadastrado na aba ACESSOS — solicite liberação à gestão da 3ª EHEG.';
+  } else if (motivo === 'LOGIN_EXPIRADO') {
+    msg = 'Sua sessão de 30 dias expirou. Entre novamente com sua conta Google.';
+  }
+  document.getElementById('login-erro').textContent = msg;
+  document.getElementById('ciente-fundo').hidden = true;
   document.getElementById('app').hidden = true;
   document.getElementById('login-fundo').hidden = false;
   if (window.google && google.accounts) {
     google.accounts.id.disableAutoSelect();
   }
 }
-document.getElementById('botao-sair').addEventListener('click', sair);
+document.getElementById('botao-sair').addEventListener('click', function () { sair(); });
 document.getElementById('botao-ciente').addEventListener('click', function (ev) {
   ev.currentTarget.disabled = true;
   ev.currentTarget.textContent = 'Registrando...';
@@ -1293,7 +1313,10 @@ document.getElementById('botao-ciente').addEventListener('click', function (ev) 
     body: JSON.stringify({ acao: 'registrarCiente', token: tokenLogin }) })
     .then(function (r) { return r.json(); })
     .then(function (json) {
-      if (!json.ok) throw new Error(json.erro || 'Erro ao registrar.');
+      if (!json.ok) {
+        if (String(json.erro).indexOf('LOGIN_') !== -1) { sair(json.erro); }
+        throw new Error(json.erro || 'Erro ao registrar.');
+      }
       document.getElementById('ciente-fundo').hidden = true;
     })
     .catch(function (erro) {
@@ -1315,13 +1338,13 @@ function iniciarLogin() {
     document.getElementById('botao-google'),
     { theme: 'filled_black', size: 'large', text: 'signin_with',
       locale: 'pt-BR' });
-  if (tokenLogin) {
-    document.getElementById('login-fundo').hidden = true;
-    document.getElementById('app').hidden = false;
-    carregar();
-  }
 }
 iniciarLogin();
+if (tokenLogin) {
+  document.getElementById('login-fundo').hidden = true;
+  document.getElementById('app').hidden = false;
+  carregar();
+}
 if (/WhatsApp|FBAN|FBAV|Instagram|Messenger/i.test(navigator.userAgent)) {
   document.getElementById('aviso-navegador').hidden = false;
 }
@@ -1601,7 +1624,7 @@ document.getElementById('lanc-salvar').addEventListener('click', function () {
 <script>
 // Auto-atualizacao: se o servidor tiver versao mais nova, recarrega uma vez.
 (function () {
-  var VERSAO = '7.6.1';
+  var VERSAO = '7.7';
   try {
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.text(); })
