@@ -1,5 +1,5 @@
 // Controle Jaguar - service worker (leitura offline)
-var CACHE = 'jaguar-v5';
+var CACHE = 'jaguar-v6';
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
     return c.addAll(['./index.html']);
