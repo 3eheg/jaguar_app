@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#0e1319">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<!-- App Controle Jaguar - index.html v7.5 (30/12/2026) - leitura offline - gaveta lateral, cabecalho fixo, fonte tecnica - login Google, Dark Slate, abas HT's, Pau de Sebo individual, Alerta e Destinos -->
+<!-- App Controle Jaguar - index.html v7.6 (31/12/2026) - leitura offline - gaveta lateral, cabecalho fixo, fonte tecnica - login Google, Dark Slate, abas HT's, Pau de Sebo individual, Alerta e Destinos -->
 <style>
   :root{
     --bg:#0e1319; --painel:#151d26; --painel2:#1c2733; --linha:#283646;
@@ -218,18 +218,18 @@
   .barra-disp .g{background:#2e9e5b}.barra-disp .r{background:#c0392b}
   .grade-disp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   @media(max-width:520px){.grade-disp{grid-template-columns:1fr}}
-  .caixa-disp{background:var(--painel2);border:1px solid var(--borda);border-radius:10px;padding:10px;font-size:13px;line-height:1.7}
+  .caixa-disp{background:var(--painel2);border:1px solid var(--linha);border-radius:10px;padding:10px;font-size:13px;line-height:1.7}
   .caixa-disp.gd{border-color:#2e9e5b}.caixa-disp.rd{border-color:#c0392b}
   .caixa-disp .bt{font-size:11px;font-weight:700;margin-bottom:6px}
   .gt{color:#2e9e5b}.rt{color:#e05a4e}.mut{color:var(--suave);font-size:11px}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
-  .chip{background:var(--painel2);border:1px solid var(--borda);border-radius:99px;padding:6px 12px;font-size:12px;cursor:pointer;color:var(--texto)}
+  .chip{background:var(--painel2);border:1px solid var(--linha);border-radius:99px;padding:6px 12px;font-size:12px;cursor:pointer;color:var(--texto)}
   .chip.on{background:var(--ouro);color:#151a21;font-weight:700;border-color:var(--ouro)}
   .rank{font-size:13px;line-height:2}
   .rb{display:inline-block;vertical-align:middle;height:8px;border-radius:4px;background:var(--ouro)}
   .rb.m{background:#2e9e5b}
   .tri-link{cursor:pointer;text-decoration:underline dotted}
-  .campo select{width:100%;padding:12px;border-radius:10px;min-height:48px;background:var(--painel2);color:var(--texto);border:1px solid var(--borda);font-size:14px}
+  .campo select{width:100%;padding:12px;border-radius:10px;min-height:48px;background:var(--painel2);color:var(--texto);border:1px solid var(--linha);font-size:14px}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -302,7 +302,7 @@
     <button type="button" data-aba="pern" id="aba-pern" hidden><svg viewBox="0 0 24 24"><path d="M3 18v-8M3 14h18v4M3 16h18M6 14v-2a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Pernoites<span class="seta">›</span></button>
     <div class="rodape-menu"><div class="iniciais" id="menu-iniciais">–</div>
       <div><b id="menu-nome">—</b><span>3ª EHEG</span></div></div>
-    <div class="versao">v7.5.1</div>
+    <div class="versao">v7.6</div>
   </nav>
 
   <section id="secao-hts">
@@ -495,7 +495,7 @@
 // UNICA EDICAO OBRIGATORIA: cole a URL /exec da implantacao
 // do Apps Script entre as aspas abaixo.
 // ==========================================================
-var API_URL = 'https://script.google.com/macros/s/AKfycbyi0CcV23UuYfvPAdk7wKEcdew_N7VN_iyAdfmzGuTGQmNpimqa2EfvZVJfOVGZotHC/exec';
+var API_URL = 'https://script.google.com/macros/s/AKfycbyqxO9NJkW-Cl8UIgWmZlmBsGEKs-FGozWc6xgHPbyEGxwqNdgZrjUsOaTfWCbTpVQy/exec';
 var CLIENT_ID_GOOGLE = '140039652361-bjt7snug8mtem5qalec4ts20g2cerb7f.apps.googleusercontent.com';
 var tokenLogin = null;
 try { tokenLogin = sessionStorage.getItem('jaguar_token'); } catch (e) {}
@@ -549,7 +549,7 @@ function carregar() {
     return;
   }
   var guardado = null;
-  try { guardado = JSON.parse(localStorage.getItem('jaguar_payload')); }
+  try { guardado = JSON.parse(localStorage.getItem('jaguar_payload_2027')); }
   catch (ignorar) { guardado = null; }
   if (guardado && guardado.ok) aplicarDados(guardado);
   else lista.innerHTML = '<div class="carregando"><div class="spinner"></div>Carregando dados da planilha...</div>';
@@ -567,7 +567,7 @@ function carregar() {
         delete copia.pauDeSebo; delete copia.usuario;
         copia._carregadoEm = new Date().toLocaleString('pt-BR',
               { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-            localStorage.setItem('jaguar_payload', JSON.stringify(copia));
+            localStorage.setItem('jaguar_payload_2027', JSON.stringify(copia));
       } catch (ignorar) {}
       aplicarDados(json);
     })
@@ -1276,7 +1276,7 @@ function sair() {
   tokenLogin = null;
   try {
     sessionStorage.removeItem('jaguar_token');
-    localStorage.removeItem('jaguar_payload');
+    localStorage.removeItem('jaguar_payload_2027');
   } catch (e) {}
   document.getElementById('app').hidden = true;
   document.getElementById('login-fundo').hidden = false;
@@ -1370,7 +1370,7 @@ function montarGestao() {
   document.getElementById('lanc-de').value = hojeIso();
   document.getElementById('lanc-ate').value = hojeIso();
   montarChipsLanc(dados.map(function (m) { return m.trigrama; }));
-  atualizarPreviaLanc();
+  recalcularQtdLanc();
 }
 document.getElementById('disp-modo').addEventListener('click', function (ev) {
   var b = ev.target.closest('button[data-modo]'); if (!b) return;
@@ -1533,13 +1533,16 @@ function crewLanc() {
     document.querySelectorAll('#lanc-chips .chip.on'),
     function (c) { return c.textContent; });
 }
-function atualizarPreviaLanc() {
+function recalcularQtdLanc() {
   var de = parseBr(valorDataBr('lanc-de'));
   var ate = parseBr(valorDataBr('lanc-ate'));
   if (de && ate && ate >= de) {
     document.getElementById('lanc-qtd').value =
-      Math.round((ate - de) / 86400000);
+      Math.round((ate - de) / 86400000) + 1;
   }
+  atualizarPreviaLanc();
+}
+function atualizarPreviaLanc() {
   var missao = document.getElementById('lanc-missao').value.trim() || 'MISSÃO';
   var local = document.getElementById('lanc-local').value.trim() || 'LOCAL';
   document.getElementById('lanc-previa').textContent =
@@ -1548,10 +1551,13 @@ function atualizarPreviaLanc() {
     (document.getElementById('lanc-qtd').value || 0) + ' pernoites para ' +
     (crewLanc().join(', ') || 'ninguém marcado ainda') + '.';
 }
-['lanc-missao', 'lanc-local', 'lanc-de', 'lanc-ate', 'lanc-qtd']
-  .forEach(function (id) {
-    document.getElementById(id).addEventListener('input', atualizarPreviaLanc);
-  });
+['lanc-de', 'lanc-ate'].forEach(function (id) {
+  document.getElementById(id).addEventListener('input', recalcularQtdLanc);
+  document.getElementById(id).addEventListener('change', recalcularQtdLanc);
+});
+['lanc-missao', 'lanc-local', 'lanc-qtd'].forEach(function (id) {
+  document.getElementById(id).addEventListener('input', atualizarPreviaLanc);
+});
 document.getElementById('lanc-salvar').addEventListener('click', function () {
   var corpo = { acao: 'salvarPernoite',
     missao: document.getElementById('lanc-missao').value.trim(),
@@ -1593,7 +1599,7 @@ document.getElementById('lanc-salvar').addEventListener('click', function () {
 <script>
 // Auto-atualizacao: se o servidor tiver versao mais nova, recarrega uma vez.
 (function () {
-  var VERSAO = '7.5.1';
+  var VERSAO = '7.6';
   try {
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.text(); })
@@ -1617,7 +1623,7 @@ document.getElementById('lanc-salvar').addEventListener('click', function () {
     var f = document.getElementById('faixa-offline');
     var quando = '';
     try {
-      var g = JSON.parse(localStorage.getItem('jaguar_payload') || 'null');
+      var g = JSON.parse(localStorage.getItem('jaguar_payload_2027') || 'null');
       if (g && g._carregadoEm) quando = ' em ' + g._carregadoEm;
     } catch (e) {}
     f.textContent = 'Sem conexão — últimos dados carregados' + quando +
