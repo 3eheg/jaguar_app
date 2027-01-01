@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#0e1319">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<!-- App Controle Jaguar - index.html v7.9.4 (01/01/2027) - Pernoites Consultar ano todo padrao com spinner, icone iOS Verde-Oliva Tatico (Opcao 1), spinner na consulta de Disponibilidade, app mais leve (imagens separadas em cache), limpeza completa no sair, Minhas HV offline, escape XSS extra, abertura instantanea com perfil local + indicador Atualizando, alerta HT essenciais na Disponibilidade, tela inicial com Aviso da Esquadrilha, sessao 30 dias, leitura offline -->
+<!-- App Controle Jaguar - index.html v7.9.5 (01/01/2027) - Alerta valida todas HT essenciais dos mecanicos na data da escala, Pernoites Consultar ano todo padrao com spinner, icone iOS Verde-Oliva Tatico (Opcao 1), spinner na consulta de Disponibilidade, app mais leve (imagens separadas em cache), limpeza completa no sair, Minhas HV offline, escape XSS extra, abertura instantanea com perfil local + indicador Atualizando, alerta HT essenciais na Disponibilidade, tela inicial com Aviso da Esquadrilha, sessao 30 dias, leitura offline -->
 <style>
   :root{
     --bg:#0e1319; --painel:#151d26; --painel2:#1c2733; --linha:#283646;
@@ -360,7 +360,7 @@
     <button type="button" data-aba="pern" id="aba-pern" hidden><svg viewBox="0 0 24 24"><path d="M3 18v-8M3 14h18v4M3 16h18M6 14v-2a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Pernoites<span class="seta">›</span></button>
     <div class="rodape-menu"><div class="iniciais" id="menu-iniciais">–</div>
       <div><b id="menu-nome">—</b><span>3ª EHEG</span></div></div>
-    <div class="versao">v7.9.4</div>
+    <div class="versao">v7.9.5</div>
   </nav>
 
   <section id="secao-inicio">
@@ -912,11 +912,45 @@ document.getElementById('abas').addEventListener('click', function (ev) {
   irParaAba(botao.getAttribute('data-aba'));
 });
 
-function opcoesTripulantes(lista, selecionado) {
+function motivosBaixadoMecanico(trigrama, dataBr) {
+  var motivos = [];
+  var tri = String(trigrama || '').trim().toUpperCase();
+  var mec = (dadosAlerta.mecanicos || []).filter(function (m) {
+    return String(m.trigrama || '').trim().toUpperCase() === tri;
+  })[0];
+  if (mec && mec.situacao === 'BAIXADO') {
+    motivos.push('Cartão de Saúde');
+  }
+  var mil = dados.filter(function (m) {
+    return String(m.trigrama || '').trim().toUpperCase() === tri;
+  })[0];
+  if (mil && mil.manobras) {
+    var dRef = dataBr ? parseBr(dataBr) : null;
+    if (!dRef) { dRef = new Date(); dRef.setHours(12, 0, 0, 0); }
+    var tRef = dRef.getTime();
+    mil.manobras.forEach(function (item) {
+      if (!ehEssencial(mil, item)) return;
+      if (item.status === 'NC' || !item.validade) {
+        motivos.push(item.nome + ' (N/C)');
+        return;
+      }
+      var dt = parseBr(item.validade);
+      if (!dt || dt.getTime() < tRef) {
+        motivos.push(item.nome + ' (' + item.validade.slice(0, 5) + ')');
+      }
+    });
+  }
+  return motivos;
+}
+
+function opcoesTripulantes(lista, selecionado, ehMec, dataBr) {
   var html = '<option value="">— vazio —</option>';
   lista.forEach(function (m) {
+    var baixado = ehMec
+      ? motivosBaixadoMecanico(m.trigrama, dataBr).length > 0
+      : m.situacao === 'BAIXADO';
     var rotulo = m.nome + ' (' + m.trigrama + ')' +
-      (m.situacao === 'BAIXADO' ? ' — BAIXADO' : '');
+      (baixado ? ' — BAIXADO' : '');
     html += '<option value="' + escapar(m.trigrama) + '"' +
       (m.trigrama === selecionado ? ' selected' : '') + '>' +
       escapar(rotulo) + '</option>';
@@ -961,9 +995,11 @@ function nomeDe(lista, trigrama) {
   var achado = lista.filter(function (m) { return m.trigrama === trigrama; })[0];
   return achado ? achado.nome + ' (' + trigrama + ')' : (trigrama || '— vazio —');
 }
-function situacaoDe(trigrama) {
-  var todos = dadosAlerta.pilotos.concat(dadosAlerta.mecanicos);
-  var achado = todos.filter(function (m) { return m.trigrama === trigrama; })[0];
+function situacaoDe(trigrama, ehMec, dataBr) {
+  if (ehMec) {
+    return motivosBaixadoMecanico(trigrama, dataBr).length ? 'BAIXADO' : '';
+  }
+  var achado = (dadosAlerta.pilotos || []).filter(function (m) { return m.trigrama === trigrama; })[0];
   return achado ? achado.situacao : '';
 }
 
@@ -1261,13 +1297,13 @@ function carregarDiaAlerta() {
   var br = dataIsoParaBr(document.getElementById('alerta-data').value);
   var dia = br ? diaRegistrado(br) : null;
   document.getElementById('alerta-po').innerHTML =
-    opcoesTripulantes(dadosAlerta.pilotos, dia ? dia.po : '');
+    opcoesTripulantes(dadosAlerta.pilotos, dia ? dia.po : '', false, br);
   document.getElementById('alerta-pb').innerHTML =
-    opcoesTripulantes(dadosAlerta.pilotos, dia ? dia.pb : '');
+    opcoesTripulantes(dadosAlerta.pilotos, dia ? dia.pb : '', false, br);
   document.getElementById('alerta-mvo').innerHTML =
-    opcoesTripulantes(dadosAlerta.mecanicos, dia ? dia.mvo : '');
+    opcoesTripulantes(dadosAlerta.mecanicos, dia ? dia.mvo : '', true, br);
   document.getElementById('alerta-mvb').innerHTML =
-    opcoesTripulantes(dadosAlerta.mecanicos, dia ? dia.mvb : '');
+    opcoesTripulantes(dadosAlerta.mecanicos, dia ? dia.mvb : '', true, br);
   document.getElementById('alerta-escala-info').innerHTML = br
     ? 'Escala <b>' + escalaDoDiaBr(br) + '</b> (automática) · ' +
       (dia ? 'dia já registrado — você está alterando a tripulação.'
@@ -1334,11 +1370,18 @@ document.getElementById('alerta-salvar').addEventListener('click', function () {
     return;
   }
   var atual = diaRegistrado(br);
-  var baixados = [['PO', nova.po], ['PB', nova.pb],
-                  ['MVO', nova.mvo], ['MVB', nova.mvb]]
-    .filter(function (item) {
-      return item[1] && situacaoDe(item[1]) === 'BAIXADO';
-    });
+  var baixados = [['PO', nova.po, false], ['PB', nova.pb, false],
+                  ['MVO', nova.mvo, true], ['MVB', nova.mvb, true]]
+    .map(function (item) {
+      if (!item[1]) return null;
+      if (item[2]) {
+        var mots = motivosBaixadoMecanico(item[1], br);
+        return mots.length ? { funcao: item[0], tri: item[1], motivos: mots } : null;
+      }
+      return situacaoDe(item[1], false, br) === 'BAIXADO'
+        ? { funcao: item[0], tri: item[1], motivos: [] } : null;
+    })
+    .filter(function (x) { return !!x; });
   var html = '<p class="linha-conf"><b>Dia:</b> ' + br +
     ' · Escala <b>' + escalaDoDiaBr(br) + '</b></p>';
   if (atual) {
@@ -1353,8 +1396,9 @@ document.getElementById('alerta-salvar').addEventListener('click', function () {
   if (baixados.length) {
     html += '<div class="aviso"><b>Atenção — militar baixado escalado:</b><br>' +
       baixados.map(function (item) {
-        return item[0] + ': ' + escapar(nomeDe(
-          dadosAlerta.pilotos.concat(dadosAlerta.mecanicos), item[1]));
+        var det = item.motivos.length ? ' — ' + item.motivos.join(', ') : '';
+        return item.funcao + ': ' + escapar(nomeDe(
+          dadosAlerta.pilotos.concat(dadosAlerta.mecanicos), item.tri) + det);
       }).join('<br>') +
       '<br>Confirme se é isso mesmo antes de salvar.</div>';
   }
@@ -2127,7 +2171,7 @@ document.getElementById('lanc-salvar').addEventListener('click', function () {
 <script>
 // Auto-atualizacao: se o servidor tiver versao mais nova, recarrega uma vez.
 (function () {
-  var VERSAO = '7.9.4';
+  var VERSAO = '7.9.5';
   try {
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.text(); })
