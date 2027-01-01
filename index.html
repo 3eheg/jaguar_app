@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Controle Jaguar</title>
-<link rel="apple-touch-icon" href="icone-180.png">
-<link rel="icon" type="image/png" href="icone-180.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icone-180.png?v=2">
+<link rel="icon" type="image/png" href="icone-180.png?v=2">
 <meta name="apple-mobile-web-app-title" content="Controle Jaguar">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0e1319">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<!-- App Controle Jaguar - index.html v7.9.1 (01/01/2027) - spinner na consulta de Disponibilidade, app mais leve (imagens separadas em cache), limpeza completa no sair, Minhas HV offline, escape XSS extra, abertura instantanea com perfil local + indicador Atualizando, alerta HT essenciais na Disponibilidade, tela inicial com Aviso da Esquadrilha, sessao 30 dias, leitura offline -->
+<!-- App Controle Jaguar - index.html v7.9.2 (01/01/2027) - novo icone iOS Liquid Glass, spinner na consulta de Disponibilidade, app mais leve (imagens separadas em cache), limpeza completa no sair, Minhas HV offline, escape XSS extra, abertura instantanea com perfil local + indicador Atualizando, alerta HT essenciais na Disponibilidade, tela inicial com Aviso da Esquadrilha, sessao 30 dias, leitura offline -->
 <style>
   :root{
     --bg:#0e1319; --painel:#151d26; --painel2:#1c2733; --linha:#283646;
@@ -360,7 +360,7 @@
     <button type="button" data-aba="pern" id="aba-pern" hidden><svg viewBox="0 0 24 24"><path d="M3 18v-8M3 14h18v4M3 16h18M6 14v-2a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Pernoites<span class="seta">›</span></button>
     <div class="rodape-menu"><div class="iniciais" id="menu-iniciais">–</div>
       <div><b id="menu-nome">—</b><span>3ª EHEG</span></div></div>
-    <div class="versao">v7.9.1</div>
+    <div class="versao">v7.9.2</div>
   </nav>
 
   <section id="secao-inicio">
@@ -2151,7 +2151,7 @@ document.getElementById('lanc-salvar').addEventListener('click', function () {
 <script>
 // Auto-atualizacao: se o servidor tiver versao mais nova, recarrega uma vez.
 (function () {
-  var VERSAO = '7.9.1';
+  var VERSAO = '7.9.2';
   try {
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.text(); })
