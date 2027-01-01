@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#0e1319">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<!-- App Controle Jaguar - index.html v7.9.3 (01/01/2027) - icone iOS Verde-Oliva Tatico (Opcao 1), spinner na consulta de Disponibilidade, app mais leve (imagens separadas em cache), limpeza completa no sair, Minhas HV offline, escape XSS extra, abertura instantanea com perfil local + indicador Atualizando, alerta HT essenciais na Disponibilidade, tela inicial com Aviso da Esquadrilha, sessao 30 dias, leitura offline -->
+<!-- App Controle Jaguar - index.html v7.9.4 (01/01/2027) - Pernoites Consultar ano todo padrao com spinner, icone iOS Verde-Oliva Tatico (Opcao 1), spinner na consulta de Disponibilidade, app mais leve (imagens separadas em cache), limpeza completa no sair, Minhas HV offline, escape XSS extra, abertura instantanea com perfil local + indicador Atualizando, alerta HT essenciais na Disponibilidade, tela inicial com Aviso da Esquadrilha, sessao 30 dias, leitura offline -->
 <style>
   :root{
     --bg:#0e1319; --painel:#151d26; --painel2:#1c2733; --linha:#283646;
@@ -360,7 +360,7 @@
     <button type="button" data-aba="pern" id="aba-pern" hidden><svg viewBox="0 0 24 24"><path d="M3 18v-8M3 14h18v4M3 16h18M6 14v-2a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Pernoites<span class="seta">›</span></button>
     <div class="rodape-menu"><div class="iniciais" id="menu-iniciais">–</div>
       <div><b id="menu-nome">—</b><span>3ª EHEG</span></div></div>
-    <div class="versao">v7.9.3</div>
+    <div class="versao">v7.9.4</div>
   </nav>
 
   <section id="secao-inicio">
@@ -539,19 +539,6 @@
       <button type="button" data-sub="lanc">Lançar</button>
     </div>
     <div id="pern-cons">
-      <div class="campo"><label>Período</label>
-        <div class="chips" id="pern-periodo">
-          <span class="chip" data-dias="30">30 dias</span>
-          <span class="chip" data-dias="90">90 dias</span>
-          <span class="chip on" data-dias="0">Ano todo</span>
-          <span class="chip" data-dias="-1">Personalizado</span>
-        </div></div>
-      <div class="dupla" id="pern-datas" hidden>
-        <div class="campo"><label for="pern-de">De (dd/mm/aaaa)</label>
-          <input type="date" id="pern-de"></div>
-        <div class="campo"><label for="pern-ate">Até (dd/mm/aaaa)</label>
-          <input type="date" id="pern-ate"></div>
-      </div>
       <div class="campo"><label for="pern-ord">Ordenar por</label>
         <select id="pern-ord">
           <option value="qtd">Maior quantidade de pernoites</option>
@@ -1978,36 +1965,25 @@ document.getElementById('pern-sub').addEventListener('click', function (ev) {
   document.getElementById('pern-cons').hidden = b.getAttribute('data-sub') !== 'cons';
   document.getElementById('pern-lanc').hidden = b.getAttribute('data-sub') !== 'lanc';
 });
-document.getElementById('pern-periodo').addEventListener('click', function (ev) {
-  var c = ev.target.closest('.chip'); if (!c) return;
-  document.querySelectorAll('#pern-periodo .chip').forEach(function (x) {
-    x.classList.toggle('on', x === c);
-  });
-  document.getElementById('pern-datas').hidden = c.getAttribute('data-dias') !== '-1';
-});
 document.getElementById('pern-consultar').addEventListener('click', function () {
-  var dias = +document.querySelector('#pern-periodo .chip.on')
-    .getAttribute('data-dias');
-  var corpo = { acao: 'pernoitesConsultar' };
-  if (dias > 0) {
-    var ate = new Date(), de = new Date();
-    de.setDate(de.getDate() - dias);
-    corpo.de = fmtBr(de); corpo.ate = fmtBr(ate);
-  } else if (dias === -1) {
-    corpo.de = valorDataBr('pern-de');
-    corpo.ate = valorDataBr('pern-ate');
-    if (!parseBr(corpo.de) || !parseBr(corpo.ate)) {
-      msgGestao('pern-mensagem', 'erro', 'Informe datas válidas em dd/mm/aaaa.');
-      return;
-    }
-  }
-  msgGestao('pern-mensagem', '', 'Consultando...');
-  postar(corpo).then(function (r) {
-    msgGestao('pern-mensagem', '', '');
+  var btn = this;
+  var conteudo = document.getElementById('pern-conteudo');
+  btn.disabled = true;
+  btn.textContent = 'Consultando...';
+  msgGestao('pern-mensagem', '', '');
+  conteudo.innerHTML = '<div class="carregando"><div class="spinner"></div>Consultando pernoites...</div>';
+  postar({ acao: 'pernoitesConsultar' }).then(function (r) {
+    btn.disabled = false;
+    btn.textContent = 'Consultar pernoites';
     dadosPernoites = r;
     montarChipsLanc(r.trigramas || [], true);
     renderPern();
-  }).catch(function (e) { msgGestao('pern-mensagem', 'erro', e.message); });
+  }).catch(function (e) {
+    btn.disabled = false;
+    btn.textContent = 'Consultar pernoites';
+    conteudo.innerHTML = '';
+    msgGestao('pern-mensagem', 'erro', e.message);
+  });
 });
 document.getElementById('pern-ord').addEventListener('change', renderPern);
 function ordenarPern(lista) {
@@ -2151,7 +2127,7 @@ document.getElementById('lanc-salvar').addEventListener('click', function () {
 <script>
 // Auto-atualizacao: se o servidor tiver versao mais nova, recarrega uma vez.
 (function () {
-  var VERSAO = '7.9.3';
+  var VERSAO = '7.9.4';
   try {
     fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.text(); })
